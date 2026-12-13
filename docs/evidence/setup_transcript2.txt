@@ -1,0 +1,217 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261212165243
+Username: SOCNET\Baadedeji
+RunAs User: SOCNET\Baadedeji
+Configuration Name: 
+Machine: smb104-12 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 15308
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is logs\setup_transcript2.txt
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> powershell -ExecutionPolicy Bypass -File setup.ps1
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe desktop\app.py
+    llama_cpp.llama_backend_init()
+OSError: [WinError -1073741795] Windows Error 0xc000001d
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe -m pip uninstall -y llama-cpp-python
+  Successfully uninstalled llama_cpp_python-0.3.38
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe -m pip install llama-cpp-python==0.2.90 --only-binary :all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe desktop\app.py
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe -m pip uninstall -y llama-cpp-python
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe -m pip install nvidia-cuda-runtime-cu12 nvidia-cublas-cu12
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe -m pip install llama-cpp-python --force-reinstall --no-cache-dir --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cu124
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe -c "import llama_cpp; print('CUDA Engine loaded successfully!')"
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe -c "from llama_cpp import llama_supports_gpu_offload; print('GPU Offload Supported:', llama_supports_gpu_offload())"
+GPU Offload Supported: False
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> $env:CMAKE_ARGS="-DGGML_CUDA=on"
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe -m pip install llama-cpp-python --force-reinstall --no-cache-dir
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> Remove-Item Env:\CMAKE_ARGS
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe -m pip install llama-cpp-python --force-reinstall --no-cache-dir
+[notice] To update, run: C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis\.venv\Scripts\python.exe -m pip install --upgr
+ade pip
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe -c "import llama_cpp; print('CPU Engine compiled successfully!')"
+CPU Engine compiled successfully!
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe -m pip show llama-cpp-python
+Requires: diskcache, jinja2, numpy, typing-extensions
+Required-by:
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe desktop\app.py
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> Start-Transcript -Path "logs\app_runtime_transcript.txt"
+Transcript started, output file is logs\app_runtime_transcript.txt
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> .\.venv\Scripts\python.exe desktop\app.py
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> Stop-Transcript
+Transcript stopped, output file is C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis\logs\app_runtime_transcript.txt
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git status
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> Remove-Item requirement.txt
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git status
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> mkdir docs
+
+
+    Directory: C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        12/12/2026     19:40                docs
+
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> mkdir docs\logs
+
+
+    Directory: C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis\docs
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        12/12/2026     19:40                logs
+
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> mkdir docs\evidence
+
+
+    Directory: C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis\docs
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        12/12/2026     19:40                evidence
+
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> mkdir docs\notes
+
+
+    Directory: C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis\docs
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        12/12/2026     19:40                notes
+
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> New-Item -Path "docs\logs\01_deployment_log.md" -ItemType File
+
+
+    Directory: C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis\docs\logs
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        12/12/2026     19:41              0 01_deployment_log.md
+
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> New-Item -Path "docs\logs\02_engineering_log.md" -ItemType File
+
+
+    Directory: C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis\docs\logs
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        12/12/2026     19:42              0 02_engineering_log.md
+
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> New-Item -Path "docs\logs\03_evaluation_log.md" -ItemType File
+
+
+    Directory: C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis\docs\logs
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        12/12/2026     19:42              0 03_evaluation_log.md
+
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> New-Item -Path "docs\logs\04_ai_reflection_log.md" -ItemType File
+
+
+    Directory: C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis\docs\logs
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        12/12/2026     19:42              0 04_ai_reflection_log.md
+
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git diff setup.ps1
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git status
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> notepad docs/logs/01_deployment_log.md
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git add docs/logs/01_deployment_log.md
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git commit -m "docs: populated deployment and troubleshooting log"
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git push origin main
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git add docs/logs/02_engineering_log.md
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git commit -m "docs: populated engineering decisions and enhancements log"
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> notepad docs/logs/02_engineering_log.md
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git add docs/logs/02_engineering_log.md
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git commit --amend --no-edit
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git push origin main
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> notepad docs/logs/03_evaluation_log.md
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git add docs/logs/03_evaluation_log.md
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git commit -m "docs: populated validation and evaluation log"
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git push origin main
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> notepad docs/logs/04_ai_reflection_log.md
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git add docs/logs/04_ai_reflection_log.md
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git commit -m "docs: populated AI engineering reflection log"
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git push origin main
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git status
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git add setup.ps1
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git commit -m "fix: patched setup.ps1 to wrap pip uninstall in Invoke-Native, preventing NativeCommandError on fresh installs"
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git push origin main
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git add docs/evidence/
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git commit -m "docs: added organized key and supporting evidence screenshots"
+ create mode 100644 docs/evidence/06_pdf_ingestion.png
+ create mode 100644 docs/evidence/07_Token_Limit_Error.png
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> git push origin main
+
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261213140854
+**********************
