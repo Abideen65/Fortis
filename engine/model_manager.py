@@ -55,7 +55,7 @@ TIERS: Dict[str, dict] = {
         "quant": "q4_k_m",
         "size_gb": 3.4,
         "min_vram_gb": 3.5,
-        "n_ctx": 8192,
+        "n_ctx": 16384,
         "roles": ["chat", "grc", "osint"],
         "label": "Qwen3.5 4B (recommended default)",
         "match": ["-4b", "_4b"],

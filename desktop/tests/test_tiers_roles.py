@@ -49,7 +49,8 @@ def test_tiers_catalog_n_ctx_values():
     from engine.model_manager import TIERS
     assert TIERS["8b-llama"]["n_ctx"] == 12288
     assert TIERS["7b-coder"]["n_ctx"] == 12288
-    for tier_id in ["0.8b", "2b", "4b", "3b-llama", "1.5b-coder", "3b-coder", "7b-r1"]:
+    assert TIERS["4b"]["n_ctx"] == 16384
+    for tier_id in ["0.8b", "2b", "3b-llama", "1.5b-coder", "3b-coder", "7b-r1"]:
         assert TIERS[tier_id]["n_ctx"] == 8192, f"Tier {tier_id} should have n_ctx=8192"
 
 

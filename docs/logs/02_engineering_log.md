@@ -14,3 +14,4 @@
 
 | 2026-12-12 19:15 | Increase Context Window (Proposed) | The default 8k context window is too small for document analysis + chat history, causing crashes. | 1. Truncate chat history (loses context).<br>2. Implement sliding window (complex). | Increasing to 32k will consume more RAM, but the host machine (64GB) can easily handle it. | `Pending` |
 
+| 2026-12-14 23:54 | Increase Qwen3.5 4B context window to 16k | Day 1 crashed at 8,577 tokens against the 8,192 limit. Changed `engine/model_manager.py` (`4b` tier `n_ctx=16384`), aligned `.env` (`FORTIS_N_CTX=16384`, `MAX_CONTEXT_TOKENS=12000`), and updated `desktop/tests/test_tiers_roles.py`. Tier tests passed (`31 passed`). | 1. Truncate chat history (loses context).<br>2. Set 32768 (too slow on AVX2 CPU). | Slightly higher KV-cache RAM/CPU latency; 16k balances headroom and CPU inference speed. | `Pending Commit` |

@@ -16,3 +16,4 @@
 
 | 2026-12-12 19:15 | "CISA guidelines" (after multiple previous prompts) | Uploaded PDF + Chat History | Answer grounded in CISA frameworks. | \*\*Failure:\*\* `⚠️ network error` in UI.<br>Terminal: `RuntimeError: exceeded context window`. | Context Limits / Reliability | Severe limitation for long SOC investigations.<br>System crashes when 8k token limit is reached. |
 
+| 2026-12-14 23:54 | Detailed cross-document analysis of uploaded PDFs + follow-up prompts | `Lightweight_AI_Models_for_Cyber_Threat_Detection_A.pdf` + `common_cyber_attacks_ncsc.pdf` | No token overflow; grounded cross-document findings with framework citations | **Successful.** Runtime showed `n_ctx=16384`; response cited Chunk 13, CIS Control 1, CWE Top 25, ISO 27001; no context crash. | Context Reliability / Retrieval Quality / Citation Quality | Confirms 16k fix resolves Day 1 crash; supports longer SOC analysis sessions. |

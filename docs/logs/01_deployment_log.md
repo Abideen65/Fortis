@@ -28,3 +28,4 @@
 
 | 2026-12-12 19:25 | Backend / Memory | `TypeError: 'NoneType' object is not callable` in `llama\_cpp/llama.py` | Cascade error.<br>Garbage collector tried to free the `Llama` object, but the C++ pointer was nullified by the prior exception. | Safe to ignore.<br>Secondary failure triggered by the primary token overflow error. | `docs/evidence/app\_runtime\_transcript.txt` |
 
+| 2026-12-14 23:54 | Core Chat / Engine | N/A (Verification) | Confirmed 16k context window fix. Runtime log shows `n_ctx=16384`; multi-document analysis completed without the Day 1 token-limit crash. | `docs/evidence/08_nctx_16384.png` |
