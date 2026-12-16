@@ -1,0 +1,40 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261216162648
+Username: SOCNET\baadedeji
+RunAs User: SOCNET\baadedeji
+Configuration Name: 
+Machine: smb104-12 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 7192
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is logs\setup_transcript4.txt
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> & .\setup.ps1
+& : File C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis\setup.ps1 cannot be loaded because running scripts is 
+disabled on this system. For more information, see about_Execution_Policies at 
+https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:1 char:3
++ & .\setup.ps1
++   ~~~~~~~~~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+& : File C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis\setup.ps1 cannot be loaded because running scripts is disabled on
+this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:1 char:3
++ & .\setup.ps1
++   ~~~~~~~~~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+PS C:\Users\Baadedeji\Documents\Comp5002Report2\Fortis> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261216162735
+**********************
