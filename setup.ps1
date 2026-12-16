@@ -33,6 +33,10 @@ Write-Host "  [ok] $(& $py --version)"
 
 # 2. venv
 Set-Location $PSScriptRoot
+if (-not (Test-Path ".env") -and (Test-Path ".env.example")) {
+    Copy-Item ".env.example" ".env"
+    Write-Host "  [ok] Created .env from .env.example"
+}
 if (-not (Test-Path ".venv\Scripts\python.exe")) {
     Write-Host "  [..] Creating virtual environment (one-time)..."
     & $py -m venv .venv
@@ -134,6 +138,26 @@ if ($LASTEXITCODE -ne 0) {
     if (-not (Test-Path $marker)) { New-Item -ItemType File -Path $marker -Force | Out-Null }
 }
 
+# 4b. Backend sanity check: pre-built CPU wheels may assume AVX-512, which is
+#     unavailable on Intel Core Ultra CPUs (illegal instruction 0xc000001d).
+Write-Host "  [..] Checking AI engine backend..."
+$backendOk = $false
+Invoke-Native { & $venvPy -c "import llama_cpp; llama_cpp.llama_backend_init()" 2>$null } | Out-Null
+if ($LASTEXITCODE -eq 0) { $backendOk = $true }
+
+if (-not $backendOk) {
+    Write-Host "       Backend failed to initialise (likely AVX-512 wheel on non-AVX-512 CPU) - rebuilding from source for this CPU..."
+    Remove-Item Env:\CMAKE_ARGS -ErrorAction SilentlyContinue
+    Invoke-Native { & $venvPy -m pip uninstall --disable-pip-version-check --yes llama_cpp_python 2>$null | Out-Null }
+    $LASTEXITCODE = 0
+    Invoke-Native { & $venvPy -m pip install --disable-pip-version-check llama-cpp-python --force-reinstall --no-cache-dir } | Out-Null
+    if ($LASTEXITCODE -ne 0) { Write-Host "  [X] Source build failed" -ForegroundColor Red; Read-Host "  Press Enter to exit"; exit 1 }
+    Invoke-Native { & $venvPy -c "import llama_cpp; llama_cpp.llama_backend_init()" 2>$null } | Out-Null
+    if ($LASTEXITCODE -ne 0) { Write-Host "  [X] Backend still failing after source build" -ForegroundColor Red; Read-Host "  Press Enter to exit"; exit 1 }
+    Write-Host "  [ok] Engine backend rebuilt from source (AVX2)"
+} else {
+    Write-Host "  [ok] Engine backend initialises"
+}
 # 5. offline self-test (fast, no model download)
 Write-Host "  [..] Running offline sanity tests..."
 $env:EMBEDDING_BACKEND = "hash-stub"
