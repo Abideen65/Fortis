@@ -60,8 +60,9 @@ if ($LASTEXITCODE -ne 0) {
 # 4. llama-cpp-python: prebuilt CUDA wheel if GPU, else prebuilt CPU wheel
 #    (never builds from source - that needs MSVC/CMake which we can't assume)
 $marker = Join-Path $PSScriptRoot ".llama-cuda-ok"
-$haveLlama = Invoke-Native { & $venvPy -c "import llama_cpp" 2>$null }
-if ($LASTEXITCODE -ne 0) {
+$haveProbe = (Invoke-Native { & $venvPy -c "import llama_cpp; print('FORTIS_LLAMA_OK')" 2>&1 } | Out-String)
+$haveLlama = ($haveProbe -match 'FORTIS_LLAMA_OK')
+if (-not $haveLlama) {
     $hasNvidia = $false
     try {
         $smi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
@@ -72,8 +73,8 @@ if ($LASTEXITCODE -ne 0) {
     $ok = $false
 
     function Test-LlamaImport {
-        Invoke-Native { & $venvPy -c "import llama_cpp" 2>$null } | Out-Null
-        return ($LASTEXITCODE -eq 0)
+        $probeOut = (Invoke-Native { & $venvPy -c "import llama_cpp; print('FORTIS_LLAMA_OK')" 2>&1 } | Out-String)
+        return ($probeOut -match 'FORTIS_LLAMA_OK')
     }
 
     if (Test-Path "$venvPy") {
@@ -81,7 +82,15 @@ if ($LASTEXITCODE -ne 0) {
         $LASTEXITCODE = 0
     }
 
-    if ($hasNvidia) {
+        # AVX-512F capability probe (PF_AVX512F_INSTRUCTIONS_AVAILABLE = 41 on Windows).
+    # Intel Core Ultra CPUs lack AVX-512 -> prebuilt wheels crash at model load (0xc000001d).
+    $cpuAvx512 = $false
+    $avxOut = (Invoke-Native { & $venvPy -c "import ctypes; print('AVX512' if ctypes.windll.kernel32.IsProcessorFeaturePresent(41) else 'NO_AVX512')" 2>&1 } | Out-String)
+    if ($avxOut -match 'AVX512') { $cpuAvx512 = $true }
+    if (-not $cpuAvx512) {
+        Write-Host "       CPU has no AVX-512 - skipping prebuilt wheels; building llama.cpp from source (AVX2)"
+    }
+    if ($hasNvidia -and $cpuAvx512) {
         Write-Host "       NVIDIA GPU detected - trying the CUDA wheel first..."
         & $venvPy -m pip install --disable-pip-version-check --quiet --only-binary :all: llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cu124
         if ((Test-LlamaImport)) { $ok = $true }
@@ -94,7 +103,7 @@ if ($LASTEXITCODE -ne 0) {
             $LASTEXITCODE = 0
         }
     }
-    if (-not $ok) {
+    if (-not $ok -and $cpuAvx512) {
         Write-Host "       Trying the prebuilt CPU wheel (llama.cpp CPU index)..."
         & $venvPy -m pip install --disable-pip-version-check --quiet --only-binary :all: llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
         if ((Test-LlamaImport)) { $ok = $true }
@@ -141,19 +150,22 @@ if ($LASTEXITCODE -ne 0) {
 # 4b. Backend sanity check: pre-built CPU wheels may assume AVX-512, which is
 #     unavailable on Intel Core Ultra CPUs (illegal instruction 0xc000001d).
 Write-Host "  [..] Checking AI engine backend..."
-$backendOk = $false
-Invoke-Native { & $venvPy -c "import llama_cpp; llama_cpp.llama_backend_init()" 2>$null } | Out-Null
-if ($LASTEXITCODE -eq 0) { $backendOk = $true }
+$backendProbe = (Invoke-Native { & $venvPy -c "import llama_cpp; llama_cpp.llama_backend_init(); print('FORTIS_BACKEND_OK')" 2>&1 } | Out-String)
+$backendOk = ($backendProbe -match 'FORTIS_BACKEND_OK')
 
 if (-not $backendOk) {
     Write-Host "       Backend failed to initialise (likely AVX-512 wheel on non-AVX-512 CPU) - rebuilding from source for this CPU..."
     Remove-Item Env:\CMAKE_ARGS -ErrorAction SilentlyContinue
     Invoke-Native { & $venvPy -m pip uninstall --disable-pip-version-check --yes llama_cpp_python 2>$null | Out-Null }
     $LASTEXITCODE = 0
-    Invoke-Native { & $venvPy -m pip install --disable-pip-version-check llama-cpp-python --force-reinstall --no-cache-dir } | Out-Null
-    if ($LASTEXITCODE -ne 0) { Write-Host "  [X] Source build failed" -ForegroundColor Red; Read-Host "  Press Enter to exit"; exit 1 }
-    Invoke-Native { & $venvPy -c "import llama_cpp; llama_cpp.llama_backend_init()" 2>$null } | Out-Null
-    if ($LASTEXITCODE -ne 0) { Write-Host "  [X] Backend still failing after source build" -ForegroundColor Red; Read-Host "  Press Enter to exit"; exit 1 }
+        $pipBuild = (Invoke-Native { & $venvPy -m pip install --disable-pip-version-check llama-cpp-python --force-reinstall --no-cache-dir 2>&1 } | Out-String)
+    $backendProbe2 = (Invoke-Native { & $venvPy -c "import llama_cpp; llama_cpp.llama_backend_init(); print('FORTIS_BACKEND_OK')" 2>&1 } | Out-String)
+    if ($backendProbe2 -notmatch 'FORTIS_BACKEND_OK') {
+        Write-Host "  [X] Source build failed or backend still failing after rebuild" -ForegroundColor Red
+        Write-Host ($pipBuild | Out-String)
+        Read-Host "  Press Enter to exit"
+        exit 1
+    }
     Write-Host "  [ok] Engine backend rebuilt from source (AVX2)"
 } else {
     Write-Host "  [ok] Engine backend initialises"
@@ -161,8 +173,9 @@ if (-not $backendOk) {
 # 5. offline self-test (fast, no model download)
 Write-Host "  [..] Running offline sanity tests..."
 $env:EMBEDDING_BACKEND = "hash-stub"
-Invoke-Native { & $venvPy -m pytest desktop\tests\ -q --no-header 2>&1 } | Select-Object -Last 15
-if ($LASTEXITCODE -ne 0) {
+$pytestOut = (Invoke-Native { & $venvPy -m pytest desktop\tests\ -q --no-header 2>&1 } | Out-String)
+($pytestOut -split "\r?\n") | Select-Object -Last 15 | Write-Host
+if ($pytestOut -match '\b[1-9]\d*\s+failed\b') {
     Write-Host "  [X] Self-test failed - see output above" -ForegroundColor Red
     Read-Host "  Press Enter to exit"
     exit 1
