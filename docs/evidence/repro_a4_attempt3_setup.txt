@@ -1,0 +1,65 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261218015303
+Username: SOCNET\baadedeji
+RunAs User: SOCNET\baadedeji
+Configuration Name: 
+Machine: smb104-12 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 7192
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Temp\fortis_repro_setup3.txt
+PS C:\Temp\Fortis_repro> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+PS C:\Temp\Fortis_repro> & .\setup.ps1
+
+  Fortis - Cybersecurity Advisor : setup
+  ----------------------------------------
+  [ok] Python 3.12.10
+  [ok] Virtual environment exists
+python.exe : C:\Temp\Fortis_repro\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is 
+deprecated and will be removed in future. Use `import pymupdf` instead.
+At C:\Temp\Fortis_repro\setup.ps1:50 char:26
++ ... ke-Native { & $venvPy -c "import fastapi, chromadb, fitz, docx, pptx, ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Temp\Fortis_...mupdf` instead.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+  warnings.warn(
+  [ok] Dependencies present
+  [ok] AI engine present
+  [..] Checking AI engine backend...
+  [ok] Engine backend initialises
+  [..] Running offline sanity tests...
+
+    @app.on_event("startup")
+
+.venv\Lib\site-packages\fastapi\applications.py:5037
+  C:\Temp\Fortis_repro\.venv\Lib\site-packages\fastapi\applications.py:5037: DeprecationWarning:
+          on_event is deprecated, use lifespan dependencies instead.
+
+          Read more about it in the
+          [FastAPI docs for Lifespan Dependencies](https://fastapi.tiangolo.com/advanced/lifespan/).
+
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+239 passed, 2 warnings in 9.81s
+
+  [ok] Self-tests passed
+
+  Setup complete. Starting Fortis...
+  (First chat message downloads the AI model - about 3.4 GB, one time.)
+
+
+PS C:\Temp\Fortis_repro> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261218015602
+**********************

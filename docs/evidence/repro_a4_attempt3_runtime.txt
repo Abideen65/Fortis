@@ -1,0 +1,28 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261218015826
+Username: SOCNET\baadedeji
+RunAs User: SOCNET\baadedeji
+Configuration Name: 
+Machine: smb104-12 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 7192
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Temp\fortis_repro_runtime3.txt
+PS C:\Temp\Fortis_repro> .\.venv\Scripts\python.exe desktop\app.py
+
+PS C:\Temp\Fortis_repro> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+PS C:\Temp\Fortis_repro> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261218020815
+**********************

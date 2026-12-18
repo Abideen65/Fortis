@@ -1,0 +1,68 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261218011627
+Username: SOCNET\baadedeji
+RunAs User: SOCNET\baadedeji
+Configuration Name: 
+Machine: smb104-12 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 7192
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Temp\fortis_repro_setup2.txt
+PS C:\Temp\Fortis_repro> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+PS C:\Temp\Fortis_repro> & .\setup.ps1
+
+  Fortis - Cybersecurity Advisor : setup
+  ----------------------------------------
+  [ok] Python 3.12.10
+  [ok] Virtual environment exists
+python.exe : C:\Temp\Fortis_repro\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is 
+deprecated and will be removed in future. Use `import pymupdf` instead.
+At C:\Temp\Fortis_repro\setup.ps1:50 char:26
++ ... ke-Native { & $venvPy -c "import fastapi, chromadb, fitz, docx, pptx, ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Temp\Fortis_...mupdf` instead.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+  warnings.warn(
+  [ok] Dependencies present
+  [ok] AI engine present
+  [..] Checking AI engine backend...
+       Backend failed to initialise (likely AVX-512 wheel on non-AVX-512 CPU) - rebuilding from source for this CPU...
+python.exe : WARNING: Skipping llama_cpp_python as it is not installed.
+At C:\Temp\Fortis_repro\setup.ps1:159 char:21
++ ... ke-Native { & $venvPy -m pip uninstall --disable-pip-version-check -- ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Skippi... not installed.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+  [ok] Engine backend rebuilt from source (AVX2)
+  [..] Running offline sanity tests...
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED desktop/tests/test_chat_history.py::test_report_turns_are_persisted_too
+FAILED desktop/tests/test_chat_report_export.py::test_stream_report_request_writes_file_to_report_dir[docx-.docx-<lambda>]
+FAILED desktop/tests/test_chat_report_export.py::test_stream_report_request_writes_file_to_report_dir[pptx-.pptx-<lambda>]
+FAILED desktop/tests/test_chat_report_export.py::test_stream_report_request_writes_file_to_report_dir[pdf-.pdf-<lambda>]
+FAILED desktop/tests/test_chat_report_export.py::test_stream_report_request_format_selection
+FAILED desktop/tests/test_chat_report_export.py::test_chat_report_request_writes_file
+FAILED desktop/tests/test_chat_report_export.py::test_report_slash_command_generates_and_downloads
+FAILED desktop/tests/test_chat_report_export.py::test_stream_report_without_documents_is_friendly_error
+FAILED desktop/tests/test_integration.py::test_report_generation_invalid_format
+FAILED desktop/tests/test_integration.py::test_report_generation_engagement_not_found
+10 failed, 229 passed, 2 warnings in 10.45s
+
+  [X] Self-test failed - see output above
+
+PS C:\Temp\Fortis_repro> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261218012454
+**********************
