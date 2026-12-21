@@ -1,0 +1,107 @@
+Workshop Lab 2: Firewall and IAM Access Control Assessment
+Cybersecurity Assessment Report
+20 December 2026
+1. Client Context
+Workshop Lab 2 — document review focusing on access control issues in firewall and IAM configurations.
+2. Scope
+Analysis of firewall configuration (firewall-config.txt) and IAM policy (iam-policy.json) for access control vulnerabilities.
+3. Executive Summary
+The reviewed configurations exhibit severe access control failures. The firewall allows unrestricted inbound traffic and exposes management interfaces via insecure protocols (Telnet, HTTP, SSHv1). The IAM policy grants wildcard permissions to unauthenticated principals ('*'), effectively allowing any entity to perform full administrative actions on AWS resources, including stopping logging and creating users. These findings represent critical misconfigurations that bypass fundamental access control principles.
+Overall Risk Rating: Critical
+4. Findings Overview
+5. Findings
+5.1 Unrestricted Inbound Traffic via Firewall ACL
+Severity: Critical
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+The firewall permits all inbound traffic from any source to any destination, removing network segmentation and access control boundaries.
+Evidence:
+ip access-list extended PERMIT_ALL\n permit ip any any log\n\ninterface GigabitEthernet0/0\n ip access-group PERMIT_ALL in
+Remediation:
+Replace the PERMIT_ALL ACL with a deny-all default policy and explicitly define required inbound rules. Ensure no access list allows 'any any'.
+5.2 Insecure Management Protocol: Telnet Enabled
+Severity: Critical
+Source: firewall-config.txt
+Framework Mapping: NIST_CSF — PR.AC-1
+Description:
+Telnet is enabled for VTY lines, transmitting credentials and commands in plaintext, allowing credential theft.
+Evidence:
+line vty 0 4\n transport input telnet\n\nusername admin password 0 P@ssw0rd123
+Remediation:
+Disable Telnet and configure SSH (version 2) as the sole transport for remote management. Ensure strong password policies are enforced.
+5.3 Wildcard Principal in IAM Policy
+Severity: Critical
+Source: iam-policy.json
+Framework Mapping: NIST_CSF — PR.AC-1
+Description:
+The IAM policy grants full administrative access to the wildcard principal '*', allowing any entity to perform actions on all resources.
+Evidence:
+{\n  "Statement": [{\n    "Sid": "FullAdminAccess",\n    "Effect": "Allow",\n    "Principal": "*",\n    "Action": "*",\n    "Resource": "*"\n  }]}
+Remediation:
+Remove the wildcard principal. Implement least privilege by defining specific IAM users, roles, or service accounts with granular permissions.
+5.4 Unrestricted S3 and EC2 Access
+Severity: Critical
+Source: iam-policy.json
+Framework Mapping: NIST_CSF — PR.AC-3
+Description:
+IAM policies allow any principal to perform full read/write/delete operations on all S3 buckets and all EC2 instances.
+Evidence:
+{\n  "Sid": "AllowAllS3Buckets",\n  "Effect": "Allow",\n  "Principal": {\n    "AWS": "arn:aws:iam::*:root"\n  },\n  "Action": [\n    "s3:GetObject",\n    "s3:PutObject",\n    "s3:DeleteObject",\n    "s3:ListBucket"\n  ],\n  "Resource": "*"\n}
+Remediation:
+Replace wildcard resources with specific ARNs. Restrict actions to only those required for the specific workload. Remove the 'AllowAllS3Buckets' policy.
+5.5 Ability to Disable Logging
+Severity: Critical
+Source: iam-policy.json
+Framework Mapping: CIS_CONTROLS — CIS-8
+Description:
+The IAM policy explicitly allows stopping and deleting CloudTrail trails, preventing audit log retention and incident detection.
+Evidence:
+{\n  "Sid": "AllowCloudTrailWrite",\n  "Effect": "Allow",\n  "Principal": "*",\n  "Action": [\n    "cloudtrail:StopLogging",\n    "cloudtrail:DeleteTrail"\n  ],\n  "Resource": "*"\n}
+Remediation:
+Remove permissions to StopLogging and DeleteTrail from the IAM policy. Ensure logging is immutable and cannot be disabled by authorized principals.
+5.6 Insecure Management Protocol: HTTP Server Enabled
+Severity: High
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+An HTTP server is enabled on the firewall, exposing management interfaces to unencrypted traffic.
+Evidence:
+ip http server\nip http authentication local
+Remediation:
+Disable the HTTP server. If web management is required, deploy HTTPS with strong TLS configurations.
+5.7 Weak Cryptography in SSH Configuration
+Severity: High
+Source: firewall-config.txt
+Framework Mapping: NIST_CSF — PR.AC-1
+Description:
+SSH is configured to use version 1 and weak authentication retries, making it vulnerable to downgrade attacks and brute force.
+Evidence:
+ip ssh version 1\nip ssh authentication-retries 5
+Remediation:
+Force SSH version 2 only. Increase authentication retries and disable SSHv1 immediately.
+5.8 Denial of MFA Setup
+Severity: Medium
+Source: iam-policy.json
+Framework Mapping: NIST_CSF — PR.AC-2
+Description:
+While there is a deny rule for MFA setup, the presence of wildcard allow rules for other actions creates a conflicting and insecure access model.
+Evidence:
+{\n  "Sid": "DenyMFASetup",\n  "Effect": "Deny",\n  "Principal": "*",\n  "Action": [\n    "iam:CreateVirtualMFADevice",\n    "iam:EnableMFADevice",\n    "iam:ResyncMFADevice"\n  ],\n  "Resource": "*"\n}
+Remediation:
+Ensure the Deny rule is placed before Allow rules in the policy evaluation order. Verify that the Deny rule does not inadvertently block legitimate administrative tasks.
+6. Recommendations Summary
+Immediately disable Telnet and HTTP servers; enforce SSHv2 only.
+Remove all wildcard principals ('*') and resources ('*') from IAM policies.
+Replace the PERMIT_ALL firewall ACL with a deny-all default and explicit allow rules.
+Remove permissions to stop or delete CloudTrail logs.
+Implement least privilege access for all IAM roles and users.
+# | Title | Severity | Framework / Control | Source
+1 | Unrestricted Inbound Traffic via Firewall ACL | Critical | CIS_CONTROLS — CIS-12 | firewall-config.txt
+2 | Insecure Management Protocol: Telnet Enabled | Critical | NIST_CSF — PR.AC-1 | firewall-config.txt
+3 | Wildcard Principal in IAM Policy | Critical | NIST_CSF — PR.AC-1 | iam-policy.json
+4 | Unrestricted S3 and EC2 Access | Critical | NIST_CSF — PR.AC-3 | iam-policy.json
+5 | Ability to Disable Logging | Critical | CIS_CONTROLS — CIS-8 | iam-policy.json
+6 | Insecure Management Protocol: HTTP Server Enabled | High | CIS_CONTROLS — CIS-12 | firewall-config.txt
+7 | Weak Cryptography in SSH Configuration | High | NIST_CSF — PR.AC-1 | firewall-config.txt
+8 | Denial of MFA Setup | Medium | NIST_CSF — PR.AC-2 | iam-policy.json

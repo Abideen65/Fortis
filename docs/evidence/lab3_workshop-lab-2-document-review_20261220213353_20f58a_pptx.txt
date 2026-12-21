@@ -1,0 +1,40 @@
+--- SLIDE 1 ---
+Workshop Lab 2 Security Assessment: Firewall and IAM Configuration Review
+Cybersecurity Assessment — 20 December 2026
+--- SLIDE 2 ---
+Executive Summary
+The reviewed configurations exhibit severe security misconfigurations. The firewall allows unrestricted inbound traffic, uses weak cryptographic protocols (SSHv1, DES, MD5), exposes plaintext credentials, and disables logging. The IAM policy grants excessive permissions to unauthenticated principals ('*'), allowing full control over AWS resources including the ability to disable logging and delete trails. These issues collectively create a high-risk environment for unauthorized access, data exfiltration, and lateral movement.
+Overall Risk Rating: Critical
+--- SLIDE 3 ---
+Scope & Context
+Workshop Lab 2 — document review engagement focusing on firewall configuration and IAM policy analysis.
+Analysis of provided firewall configuration text (firewall-config.txt) and IAM policy JSON (iam-policy.json) for security vulnerabilities and misconfigurations.
+--- SLIDE 4 ---
+Findings Overview
+Severity | Count
+Critical | 3
+High | 4
+Medium | 3
+Low | 0
+Informational | 0
+--- SLIDE 5 ---
+Findings Summary
+# | Finding | Severity | Framework
+1 | Unrestricted Inbound Traffic via Firewall ACL | Critical | CIS_CONTROLS — CIS-12
+2 | Plaintext Credentials in Configuration | Critical | NIST_CSF — PR.AC-1
+3 | Excessive IAM Permissions for Unauthenticated Prin | Critical | NIST_CSF — PR.AC-3
+4 | Weak Cryptographic Protocols Enabled | High | NIST_CSF — PR.AC-2
+5 | Insecure SNMP Configuration | High | CIS_CONTROLS — CIS-12
+6 | Unencrypted Telnet Service Enabled | High | NIST_CSF — PR.AC-2
+7 | Ability to Disable Logging and Audit Trails | High | CIS_CONTROLS — CIS-8
+8 | No Remote Logging or Audit Trail | Medium | CIS_CONTROLS — CIS-8
+9 | Unauthenticated OSPF Routing | Medium | CIS_CONTROLS — CIS-12
+10 | HTTP Server Enabled Without Authentication | Medium | OWASP_TOP10 — A06:2025
+--- SLIDE 6 ---
+Recommendations
+Immediately revoke the wildcard IAM principal and implement least-privilege access controls.
+Disable all insecure protocols (Telnet, SSHv1, SNMPv2, DES, MD5) and replace them with secure alternatives (SSHv2, SNMPv3, AES, SHA-256).
+Remove plaintext credentials from configuration files and implement secure credential management.
+Restrict firewall ACLs to allow only necessary traffic and implement default-deny policies.
+Enable remote syslog and ensure audit logs cannot be deleted or stopped by authorized users.
+Configure OSPF authentication to prevent rogue routing updates.

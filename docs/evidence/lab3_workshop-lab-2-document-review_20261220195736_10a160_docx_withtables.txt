@@ -1,0 +1,130 @@
+Workshop Lab 2 Security Assessment: Firewall and IAM Configuration Review
+Cybersecurity Assessment Report
+20 December 2026
+1. Client Context
+Workshop Lab 2 — document review engagement focusing on firewall configuration and IAM policy analysis.
+2. Scope
+Review of provided firewall configuration text (firewall-config.txt) and IAM policy JSON (iam-policy.json) for security misconfigurations and control gaps.
+3. Executive Summary
+The reviewed configurations exhibit severe security misconfigurations. The firewall allows unrestricted inbound traffic, uses weak cryptographic protocols (SSHv1, DES, MD5), exposes plaintext credentials, and lacks logging. The IAM policy grants overly permissive 'wildcard' access to all AWS resources and explicitly denies MFA setup, creating a critical risk of total cloud compromise. Immediate remediation is required to restrict access, enforce strong cryptography, enable logging, and implement least-privilege IAM policies.
+Overall Risk Rating: Critical
+4. Findings Overview
+5. Findings
+5.1 Unrestricted Inbound Traffic on WAN Interface
+Severity: Critical
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+The firewall permits all inbound IP traffic from any source to any destination on the WAN interface, effectively disabling perimeter security.
+Evidence:
+ip access-list extended PERMIT_ALL\n permit ip any any log\n\ninterface GigabitEthernet0/0\n ip access-group PERMIT_ALL in
+Remediation:
+Remove the PERMIT_ALL ACL or replace it with a restrictive ACL that only permits necessary traffic (e.g., specific ports, specific source IPs). Implement default-deny policies.
+5.2 Plaintext Pre-Shared Key in VPN Configuration
+Severity: Critical
+Source: firewall-config.txt
+Framework Mapping: NIST_CSF — PR.AC-1
+Description:
+The VPN pre-shared key is stored in plaintext within the configuration file, exposing it to anyone with read access to the file.
+Evidence:
+crypto isakmp key mysecretpass address 0.0.0.0
+Remediation:
+Remove the plaintext key from the configuration file. Use a secure key management system or generate a new key and store it securely outside the config file.
+5.3 Overly Permissive IAM Policy with Wildcard Actions
+Severity: Critical
+Source: iam-policy.json
+Framework Mapping: NIST_CSF — PR.AC-1
+Description:
+The IAM policy grants 'Principal: *' with 'Action: *' for full admin access, and allows root account access to all S3 buckets, creating a massive attack surface.
+Evidence:
+"Sid": "FullAdminAccess",\n\"Effect\": "Allow",\n\"Principal\": "*",\n\"Action\": "*",\n\"Resource\": "*"
+Remediation:
+Remove the FullAdminAccess policy. Implement least-privilege policies that grant only the specific actions and resources required for each role. Restrict root account access.
+5.4 Weak Cryptographic Protocols Enabled (SSHv1, DES, MD5)
+Severity: High
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+The configuration enables deprecated and insecure cryptographic algorithms for SSH and IKE, making the infrastructure vulnerable to cryptographic attacks.
+Evidence:
+ip ssh version 1\nencryption des\nhash md5
+Remediation:
+Disable SSH version 1 and enforce SSH version 2. Change encryption algorithms from DES to AES and hash algorithms from MD5 to SHA-256 or stronger.
+5.5 Telnet and HTTP Services Enabled
+Severity: High
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+Telnet and HTTP servers are enabled, transmitting data in plaintext and exposing management interfaces to interception.
+Evidence:
+transport input telnet\nip http server\nip http authentication local
+Remediation:
+Disable Telnet and HTTP server. Enable SSH for management and HTTPS for web services. If HTTP must remain, ensure it is terminated at a reverse proxy with TLS.
+5.6 Weak Passwords and Plaintext Credentials
+Severity: High
+Source: firewall-config.txt
+Framework Mapping: NIST_CSF — PR.AC-3
+Description:
+The configuration contains weak passwords and plaintext username/password pairs, violating password complexity requirements.
+Evidence:
+enable_secret: cisco123\nmanagement_password: admin123\nusername admin password 0 P@ssw0rd123
+Remediation:
+Enforce strong password policies (minimum length, complexity). Remove plaintext passwords from configuration files and use secure credential storage mechanisms.
+5.7 No Remote Logging or Audit Trails
+Severity: High
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-8
+Description:
+The firewall is configured to buffer logs locally with minimal capacity and has no remote syslog server configured, preventing external audit and incident detection.
+Evidence:
+logging buffered 512\nno logging host
+Remediation:
+Configure the firewall to send logs to a remote syslog server. Increase local buffer size and ensure logs are retained for the required compliance period.
+5.8 Explicit Denial of MFA Setup
+Severity: High
+Source: iam-policy.json
+Framework Mapping: NIST_CSF — PR.AC-4
+Description:
+The IAM policy explicitly denies the ability to create or enable MFA devices, preventing users from securing their accounts with multi-factor authentication.
+Evidence:
+"Sid": "DenyMFASetup",\n\"Effect\": "Deny",\n\"Action\": [\"iam:CreateVirtualMFADevice\", ...]
+Remediation:
+Remove the DenyMFASetup policy. Ensure policies allow users to enable MFA. Implement mandatory MFA for privileged accounts.
+5.9 Unauthenticated OSPF Routing
+Severity: Medium
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+The OSPF routing protocol is configured without authentication, allowing potential route hijacking or spoofing attacks.
+Evidence:
+router ospf 1\nnetwork 10.0.0.0 0.0.0.255 area 0\nnetwork 172.16.0.0 0.0.255.255 area 0\n! No authentication configured on OSPF
+Remediation:
+Configure OSPF authentication (MD5 or SHA) for all areas to prevent unauthorized route injection.
+5.10 SNMP Community String 'public'
+Severity: Medium
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+The SNMP community string is set to 'public', which is a default value that is widely known and easily exploited.
+Evidence:
+snmp-server community public RO
+Remediation:
+Change the SNMP community string to a strong, unique password. Consider upgrading to SNMPv3 with authentication and encryption.
+6. Recommendations Summary
+Immediately disable the PERMIT_ALL ACL and implement a default-deny firewall policy.
+Remove all plaintext passwords from configuration files and enforce strong password policies.
+Disable SSHv1, Telnet, and HTTP; enable SSHv2, HTTPS, and disable Telnet.
+Remove the overly permissive IAM policies and implement least-privilege access controls.
+Enable remote syslog and ensure audit logs are retained for compliance.
+Configure authentication for OSPF and SNMPv3.
+# | Title | Severity | Framework / Control | Source
+1 | Unrestricted Inbound Traffic on WAN Interface | Critical | CIS_CONTROLS — CIS-12 | firewall-config.txt
+2 | Plaintext Pre-Shared Key in VPN Configuration | Critical | NIST_CSF — PR.AC-1 | firewall-config.txt
+3 | Overly Permissive IAM Policy with Wildcard Actions | Critical | NIST_CSF — PR.AC-1 | iam-policy.json
+4 | Weak Cryptographic Protocols Enabled (SSHv1, DES, MD5) | High | CIS_CONTROLS — CIS-12 | firewall-config.txt
+5 | Telnet and HTTP Services Enabled | High | CIS_CONTROLS — CIS-12 | firewall-config.txt
+6 | Weak Passwords and Plaintext Credentials | High | NIST_CSF — PR.AC-3 | firewall-config.txt
+7 | No Remote Logging or Audit Trails | High | CIS_CONTROLS — CIS-8 | firewall-config.txt
+8 | Explicit Denial of MFA Setup | High | NIST_CSF — PR.AC-4 | iam-policy.json
+9 | Unauthenticated OSPF Routing | Medium | CIS_CONTROLS — CIS-12 | firewall-config.txt
+10 | SNMP Community String 'public' | Medium | CIS_CONTROLS — CIS-12 | firewall-config.txt

@@ -112,3 +112,84 @@ Scoring rubric for Fortis test responses — used for the structured lab validat
 | Truncation | **yes** |
 | Notes | Best citations of the 3 turns; structured Summary Table at end; ATT&CK tactic IDs add value. `DenyMFASetup` still absent. |
 | Evidence | `docs/evidence/21_lab2_reply_p3.png`, `docs/evidence/lab2_replies.txt` msg 26 |
+
+---
+
+## Lab 3 — consultant report generation (reuses Lab 2 engagement)
+
+**Port 8758 · Qwen3.5 4B · n_ctx=16384 · flat analysis path (1280 tokens ≤ threshold) · 4 reports produced + 1 by slash-command (no reply).**
+**Reports folder:** `%APPDATA%\Fortis\reports` — 5 files (see `docs/evidence/lab3_reports_folder.png`).
+**Report extracts (with tables):** `docs/evidence/lab3_*_withtables.txt`.
+
+### T4 — Lab 3 P1: `generate a docx report`
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-20 19:55 → 19:57 |
+| Prompt | generate a docx report |
+| Latency (s) | ~2 min total |
+| Grounding (0–2) | 2 — evidence quoted from chunk 0/1; file in table |
+| Framework Accuracy (0–2) | **2** — proper IDs: CIS_CONTROLS CIS-12 / CIS-8; NIST_CSF PR.AC-1 / PR.AC-3 / PR.AC-4 (see caveat below); no hallucinated "Cisco / AWS Benchmark" (contrast with chat path) |
+| Citation Quality (0–2) | 2 — file in table (per-finding) |
+| Scope Adherence (0–2) | 2 |
+| Completeness (0–2) | 2 — full DOCX — title page, exec summary, findings, summary table, recommendations |
+| **Verdict** | **Pass (9/10)** |
+| Recall (strict) | **8/8** — all lab-expected: permit ip any any · default creds · Telnet+HTTP · DES/MD5+PSK · SNMP public · Principal+Action wildcard · DenyMFASetup · CloudTrail stop/delete |
+| Extras | 2 (weak crypto SSHv1/DES/MD5; OSPF no auth) |
+| Truncation | no |
+| Notes | **recall 8/8 vs chat T1 5/8** → report path (analysis.py prompts, json_mode) more exhaustive than chat stream path. Adds `ip http server` & `DenyMFASetup` — absent from chat T1. |
+| Evidence | `docs/evidence/22_lab3_p1_docx_reply.png`, `lab3_workshop-lab-2-document-review_20261220195736_10a160_docx_withtables.txt` |
+
+> Caveat — `PR.AC-1..4` are NIST CSF 1.1 identifiers; the seed `core/frameworks/nist_csf.json` uses the same naming (verify with `Select-String nist_csf.json -Pattern 'PR.AC-1','PR.AA'`). Faithful to seed → Framework Accuracy 2; if seed has CSF 2.0 naming (PR.AA) then 1.
+
+### T5 — Lab 3 P2: `generate a pptx presentation`
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | → 21:33:53 |
+| Prompt | generate a pptx presentation |
+| Framework Accuracy (0–2) | 2 (same mapping as T4 — CIS-12, NIST CSF PR.AC-*) |
+| Completeness (0–2) | 2 — 6 slides: Title, Exec Summary, Scope & Context, Findings Overview + bar chart, Findings Summary table, detail |
+| **Verdict** | **Pass (9/10)** |
+| Findings | 10 — consistent with T4 |
+| Truncation | no |
+| Evidence | `docs/evidence/23_lab3_p2_pptx_reply.png`, `lab3_workshop-lab-2-document-review_20261220213353_20f58a_pptx.txt` |
+
+### T6 — Lab 3 P3: `generate a pdf report`
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | → 21:39:40 |
+| Prompt | generate a pdf report |
+| Framework Accuracy (0–2) | 2 (same mapping) |
+| Completeness (0–2) | **1** — findings **8** vs DOCX/PPTX **10** → count inconsistency (non-deterministic re-generation) |
+| **Verdict** | **Pass (borderline 8/10)** |
+| Notes | Reproducibility weakness — same engagement, same docs → different finding count across formats |
+| Truncation | no |
+| Evidence | `docs/evidence/24_lab3_p3_pdf_reply.png`, `lab3_*14c449_pdf.txt` |
+
+### T7 — Lab 3 P4: `generate a docx report focusing on access control issues only`
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | → 21:44:16 |
+| Prompt | generate a docx report focusing on access control issues only |
+| Framework Accuracy (0–2) | 1 — severity drift: Telnet High→Critical; Disable Logging High→Critical; different decomposition (Wildcard Principal vs combined policy; S3/EC2 split into separate finding) |
+| Completeness (0–2) | 1 — focus honoured in title ✓ ("Access Control Assessment") but still includes Weak Cryptography SSH, Disable Logging (not strictly AC); findings 8 |
+| **Verdict** | **Partial (7/10)** |
+| Notes | Focus filter imperfect; severity instability across runs |
+| Truncation | no |
+| Evidence | `docs/evidence/25_lab3_p4_focus_reply.png`, `lab3_*aab8dc_docx_withtables.txt` |
+
+### T8 — Lab 3 P5: `/report pdf` and `/report docx` (slash-command path) — **FAIL**
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 21:50s → 22:28 (3 attempts) |
+| Prompts | `/report pdf` ×2 (no reply, no file); `/report docx` (no reply; report produced `…_abe9d8.docx` 67,046 B at 22:28:01) |
+| **Verdict** | **Fail (0/10)** — no user-facing reply |
+| Root cause | `/api/command` handler (`server/app.py:43-49`) is `async def command(...)` calling sync `orch.handle_command(...)` → `_report_cmd` → `generate_report_download` → `_run_async(coro)` → sees running loop → `ThreadPoolExecutor(1).submit(asyncio.run, coro).result()` → **blocks the FastAPI event-loop thread** for full ~3-min analysis. `/api/report/progress` polls stall; UI fetch times out; reply returned to an abandoned socket → lost. |
+| Defect 2 | `/api/command` turns **not persisted** to `chat_messages` (index.html `addMsg` is DOM-only; `_report_cmd` doesn't call `_persist_turn`) → after UI reload the `/report` prompt vanished ("as if never happened") |
+| Positive | Analysis/render completed — file `…_abe9d8.docx` created (67,046 B). The report content matches expectation (extract in `lab3_…_abe9d8_docx_withtables.txt`). |
+| Tests gap | pytest `/api/command` → report test passes (stubbed LLM returns instantly) → doesn't catch live blocking |
+| Evidence | `docs/evidence/lab3_p5_retry.txt`, `lab3_reports_folder.png`, `lab3_db_absence_check.txt`, `lab3_…_abe9d8_docx_withtables.txt` |

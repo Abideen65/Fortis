@@ -1,0 +1,131 @@
+Workshop Lab 2: Firewall and IAM Configuration Security Assessment
+Cybersecurity Assessment Report
+20 December 2026
+1. Client Context
+Workshop Lab 2 — document review validation run
+2. Scope
+Review of firewall configuration (firewall-config.txt) and IAM policy (iam-policy.json) for security misconfigurations, weak cryptography, and excessive permissions.
+3. Executive Summary
+The reviewed configurations exhibit severe security vulnerabilities. The firewall allows unrestricted inbound traffic, uses weak encryption (DES/MD5), enables unencrypted protocols (Telnet, SSHv1), and lacks logging. The IAM policy grants wildcard permissions to all principals, allowing unrestricted access to all AWS resources including the ability to disable logging and create new users. These findings indicate a high risk of unauthorized access, data exfiltration, and lateral movement.
+Overall Risk Rating: Critical
+4. Findings Overview
+5. Findings
+5.1 Unrestricted Inbound Traffic on WAN Interface
+Severity: Critical
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+The firewall allows all inbound traffic from any source to any destination on the WAN interface, effectively disabling perimeter security.
+Evidence:
+ip access-list extended PERMIT_ALL\n permit ip any any log\n\ninterface GigabitEthernet0/0\n ip access-group PERMIT_ALL in
+Remediation:
+Remove the PERMIT_ALL ACL or replace it with a restrictive ACL that only permits necessary traffic. Implement default-deny policies.
+5.2 Weak Cryptography in VPN Configuration
+Severity: Critical
+Source: firewall-config.txt
+Framework Mapping: NIST_CSF — PR.AC-1
+Description:
+The VPN configuration uses DES encryption and MD5 hashing, which are cryptographically broken and vulnerable to brute-force attacks.
+Evidence:
+crypto isakmp policy 10\n encryption des\n hash md5\n\ncrypto isakmp key mysecretpass address 0.0.0.0
+Remediation:
+Upgrade the IKE policy to use AES encryption and SHA-256 or stronger hash algorithms. Use strong pre-shared keys or move to certificate-based authentication.
+5.3 Excessive IAM Permissions (Wildcard)
+Severity: Critical
+Source: iam-policy.json
+Framework Mapping: NIST_CSF — PR.AC-3
+Description:
+The IAM policy grants full administrative access to all principals, allowing any user to perform any action on all resources.
+Evidence:
+{"Sid": "FullAdminAccess", "Effect": "Allow", "Principal": "*", "Action": "*", "Resource": "*"}
+Remediation:
+Implement the principle of least privilege. Remove wildcard permissions and grant only the specific actions required for each role.
+5.4 Ability to Disable Logging and Audit Trails
+Severity: Critical
+Source: iam-policy.json
+Framework Mapping: CIS_CONTROLS — CIS-8
+Description:
+The IAM policy explicitly allows principals to stop logging and delete cloud trails, destroying audit evidence.
+Evidence:
+{"Sid": "AllowCloudTrailWrite", "Effect": "Allow", "Principal": "*", "Action": ["cloudtrail:StopLogging", "cloudtrail:DeleteTrail"], "Resource": "*"}
+Remediation:
+Remove permissions to StopLogging and DeleteTrail from all roles. Ensure logging is immutable and cannot be disabled by users.
+5.5 Unencrypted Remote Management (Telnet)
+Severity: High
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+Telnet is enabled for VTY lines, transmitting credentials and commands in plaintext over the network.
+Evidence:
+line vty 0 4\n transport input telnet\n login local
+Remediation:
+Disable Telnet and configure SSH as the only transport for remote management.
+5.6 Weak SSH Configuration
+Severity: High
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+SSH is configured to use version 1, which lacks strong encryption and authentication mechanisms compared to SSH version 2.
+Evidence:
+ip ssh version 1\nip ssh time-out 120\nip ssh authentication-retries 5
+Remediation:
+Set ip ssh version 2 to enforce strong encryption and authentication.
+5.7 Weak Passwords and Plaintext Credentials
+Severity: High
+Source: firewall-config.txt
+Framework Mapping: NIST_CSF — PR.AC-2
+Description:
+The configuration contains weak passwords and plaintext credential storage.
+Evidence:
+management_password: admin123\nenable_secret: cisco123\nusername admin password 0 P@ssw0rd123
+Remediation:
+Enforce strong password policies (length, complexity) and use password hashing algorithms (e.g., SHA-512) instead of plain text storage.
+5.8 Missing Audit Logging on Network Device
+Severity: High
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-8
+Description:
+The firewall is configured with minimal logging and no remote syslog, preventing detection of attacks.
+Evidence:
+logging buffered 512\nno logging host
+Remediation:
+Configure logging to a remote syslog server and enable detailed logging for security events.
+5.9 Insecure SNMP Configuration
+Severity: Medium
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+SNMPv2 is configured with a public community string, allowing unauthorized access to network device information.
+Evidence:
+snmp-server community public RO
+Remediation:
+Upgrade to SNMPv3 with authentication and encryption, or change the community string to a strong, non-default value.
+5.10 Unauthenticated OSPF Routing
+Severity: Medium
+Source: firewall-config.txt
+Framework Mapping: CIS_CONTROLS — CIS-12
+Description:
+OSPF routing is enabled without authentication, allowing potential route hijacking or injection attacks.
+Evidence:
+router ospf 1\n network 10.0.0.0 0.0.0.255 area 0\n network 172.16.0.0 0.0.255.255 area 0\n! No authentication configured on OSPF
+Remediation:
+Configure OSPF authentication (MD5 or stronger) for all areas.
+6. Recommendations Summary
+Immediately disable the PERMIT_ALL ACL and implement a default-deny firewall policy.
+Upgrade all cryptographic protocols (VPN, SSH, SNMP) to modern, secure standards (AES, SHA-256, SNMPv3).
+Disable Telnet and enforce SSH version 2 for all remote access.
+Revoke wildcard IAM permissions and implement the principle of least privilege.
+Remove permissions to disable logging or delete audit trails.
+Configure centralized, immutable logging for both network devices and cloud infrastructure.
+Enforce strong password policies and use secure credential storage.
+# | Title | Severity | Framework / Control | Source
+1 | Unrestricted Inbound Traffic on WAN Interface | Critical | CIS_CONTROLS — CIS-12 | firewall-config.txt
+2 | Weak Cryptography in VPN Configuration | Critical | NIST_CSF — PR.AC-1 | firewall-config.txt
+3 | Excessive IAM Permissions (Wildcard) | Critical | NIST_CSF — PR.AC-3 | iam-policy.json
+4 | Ability to Disable Logging and Audit Trails | Critical | CIS_CONTROLS — CIS-8 | iam-policy.json
+5 | Unencrypted Remote Management (Telnet) | High | CIS_CONTROLS — CIS-12 | firewall-config.txt
+6 | Weak SSH Configuration | High | CIS_CONTROLS — CIS-12 | firewall-config.txt
+7 | Weak Passwords and Plaintext Credentials | High | NIST_CSF — PR.AC-2 | firewall-config.txt
+8 | Missing Audit Logging on Network Device | High | CIS_CONTROLS — CIS-8 | firewall-config.txt
+9 | Insecure SNMP Configuration | Medium | CIS_CONTROLS — CIS-12 | firewall-config.txt
+10 | Unauthenticated OSPF Routing | Medium | CIS_CONTROLS — CIS-12 | firewall-config.txt
