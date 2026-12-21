@@ -15,6 +15,7 @@ import threading
 import webbrowser
 
 from fastapi import APIRouter, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -43,7 +44,7 @@ class CommandRequest(BaseModel):
 @api.post("/command")
 async def command(req: CommandRequest):
     """Slash-command passthrough from the UI (also usable headless)."""
-    reply = orch.handle_command(req.text)
+    reply = await run_in_threadpool(orch.handle_command, req.text)
     if reply is None:
         raise HTTPException(400, "Not a recognized command. Try /engagements, /new-engagement, /use, /whoami, /close-engagement.")
     return {"text": reply}
