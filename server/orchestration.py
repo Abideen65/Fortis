@@ -115,6 +115,18 @@ class Orchestrator:
     # ---- slash commands ------------------------------------------------------
 
     def handle_command(self, text: str) -> Optional[str]:
+        reply = self._handle_command_inner(text)
+        if reply is not None:
+            try:
+                eng = self.active_engagement()
+                if eng:
+                    from core.routers.chat import _persist_turn
+                    _run_async(_persist_turn(eng["id"], text.strip(), reply))
+            except Exception:
+                pass
+        return reply
+
+    def _handle_command_inner(self, text: str) -> Optional[str]:
         t = text.strip()
         low = t.lower()
         if low.startswith("/engagements"):
