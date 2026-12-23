@@ -26,6 +26,7 @@ def _clear_active_user(user_id: str) -> None:
 
 
 def test_handle_command_persists_turn():
+    store.init_db()
     prev = store.get_active_engagement("local")
     orch = Orchestrator()
     eng = store.create_engagement("CmdPersist Client", "CmdPersist Engagement", "")
