@@ -193,3 +193,32 @@ Scoring rubric for Fortis test responses — used for the structured lab validat
 | Positive | Analysis/render completed — file `…_abe9d8.docx` created (67,046 B). The report content matches expectation (extract in `lab3_…_abe9d8_docx_withtables.txt`). |
 | Tests gap | pytest `/api/command` → report test passes (stubbed LLM returns instantly) → doesn't catch live blocking |
 | Evidence | `docs/evidence/lab3_p5_retry.txt`, `lab3_reports_folder.png`, `lab3_db_absence_check.txt`, `lab3_…_abe9d8_docx_withtables.txt` |
+
+---
+
+### T8' — `/report docx` after fix A only (intermediate — before/after evidence)
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-22 06:23 → 06:25:27 |
+| Prompt | `/report docx` |
+| Verdict | **Partial** — progress bar live ("Analyzing document batches 0/1 · Single-pass analysis"); file `…_f0da99.docx` (67,046 B) created at 06:25:27; **reply NOT visible** — wiped by the `loadEngagements → restoreChatHistory` re-render because command turns were not persisted |
+| Root cause of remaining defect | `/api/command` turns not written to `chat_messages` (`addMsg` is DOM-only; `_report_cmd` never called `_persist_turn`) — defect (b) |
+| Evidence | `docs/evidence/26_lab3_t8prime_progress.png`, `lab3_t8_fixed.txt`, `lab3_t8prime_reports_folder.png` |
+
+### T8'' — `/report docx` after fix A + fix B (final)
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-22 07:14 → 07:16:24 |
+| Prompt | `/report docx` |
+| Latency (s) | ~2–3 min total; progress bar live throughout |
+| Grounding (0–2) | 2 — findings per file (firewall / iam) |
+| Framework Accuracy (0–2) | 2 — same mapping as T4 (CIS-12/CIS-8, NIST CSF PR.AC-*) |
+| Citation Quality (0–2) | 2 |
+| Scope Adherence (0–2) | 2 |
+| Completeness (0–2) | 2 — reply complete: findings 10 · Critical · Download link |
+| **Verdict** | **Pass (10/10)** |
+| Persistence | ✓ — `chat_messages` rows 35 (user `/report docx`) + 36 (assistant reply), 2026-12-22T07:16:24; reload → still visible |
+| Notes | **Before/after chain:** T8 fail (no reply, frozen) → T8' partial (progress live, reply lost) → T8'' pass (reply + persist). Fixes: 9725bdb (event-loop offload), 5246f61 (persist slash-command turns + order-independent test). |
+| Evidence | `docs/evidence/26_lab3_p5_fixed2_reply.png`, `lab3_t8_fixed2.txt` |
