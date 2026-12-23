@@ -129,18 +129,18 @@ Scoring rubric for Fortis test responses — used for the structured lab validat
 | Prompt | generate a docx report |
 | Latency (s) | ~2 min total |
 | Grounding (0–2) | 2 — evidence quoted from chunk 0/1; file in table |
-| Framework Accuracy (0–2) | **2** — proper IDs: CIS_CONTROLS CIS-12 / CIS-8; NIST_CSF PR.AC-1 / PR.AC-3 / PR.AC-4 (see caveat below); no hallucinated "Cisco / AWS Benchmark" (contrast with chat path) |
+| Framework Accuracy (0–2) | **1** (revised 2026-12-23) — CIS-12/CIS-8 plausible for network/logging findings; **PR.AC-1/3/4 not in CSF 2.0 seed (PR.AA)** → model-side hallucination from CSF 1.1 pretraining; no Cisco/AWS benchmark hallucination in report path (positive) |
 | Citation Quality (0–2) | 2 — file in table (per-finding) |
 | Scope Adherence (0–2) | 2 |
 | Completeness (0–2) | 2 — full DOCX — title page, exec summary, findings, summary table, recommendations |
-| **Verdict** | **Pass (9/10)** |
+| **Verdict** | **Pass (8/10)** |
 | Recall (strict) | **8/8** — all lab-expected: permit ip any any · default creds · Telnet+HTTP · DES/MD5+PSK · SNMP public · Principal+Action wildcard · DenyMFASetup · CloudTrail stop/delete |
 | Extras | 2 (weak crypto SSHv1/DES/MD5; OSPF no auth) |
 | Truncation | no |
 | Notes | **recall 8/8 vs chat T1 5/8** → report path (analysis.py prompts, json_mode) more exhaustive than chat stream path. Adds `ip http server` & `DenyMFASetup` — absent from chat T1. |
 | Evidence | `docs/evidence/22_lab3_p1_docx_reply.png`, `lab3_workshop-lab-2-document-review_20261220195736_10a160_docx_withtables.txt` |
 
-> Caveat — `PR.AC-1..4` are NIST CSF 1.1 identifiers; the seed `core/frameworks/nist_csf.json` uses the same naming (verify with `Select-String nist_csf.json -Pattern 'PR.AC-1','PR.AA'`). Faithful to seed → Framework Accuracy 2; if seed has CSF 2.0 naming (PR.AA) then 1.
+> Caveat (verified 2026-12-23) — `core\frameworks\nist_csf.json` is CSF 2.0 (`PR.AA`, `ID.*`, `DE.*`, `RS.*`, `RC.*`, `GV.*`); `PR.AC-1..4` are not in the seed → model-side hallucination from CSF 1.1 pretraining. Framework Accuracy for T4–T7 revised to 1.
 
 ### T5 — Lab 3 P2: `generate a pptx presentation`
 
@@ -148,9 +148,9 @@ Scoring rubric for Fortis test responses — used for the structured lab validat
 | :--- | :--- |
 | Date/time | → 21:33:53 |
 | Prompt | generate a pptx presentation |
-| Framework Accuracy (0–2) | 2 (same mapping as T4 — CIS-12, NIST CSF PR.AC-*) |
+| Framework Accuracy (0–2) | **1** (revised 2026-12-23) — as T4: CIS-12 plausible, PR.AC-* hallucinated (seed = PR.AA) |
 | Completeness (0–2) | 2 — 6 slides: Title, Exec Summary, Scope & Context, Findings Overview + bar chart, Findings Summary table, detail |
-| **Verdict** | **Pass (9/10)** |
+| **Verdict** | **Pass (8/10)** |
 | Findings | 10 — consistent with T4 |
 | Truncation | no |
 | Evidence | `docs/evidence/23_lab3_p2_pptx_reply.png`, `lab3_workshop-lab-2-document-review_20261220213353_20f58a_pptx.txt` |
@@ -161,9 +161,9 @@ Scoring rubric for Fortis test responses — used for the structured lab validat
 | :--- | :--- |
 | Date/time | → 21:39:40 |
 | Prompt | generate a pdf report |
-| Framework Accuracy (0–2) | 2 (same mapping) |
+| Framework Accuracy (0–2) | **1** (revised 2026-12-23) — as T4: CIS-12 plausible, PR.AC-* hallucinated |
 | Completeness (0–2) | **1** — findings **8** vs DOCX/PPTX **10** → count inconsistency (non-deterministic re-generation) |
-| **Verdict** | **Pass (borderline 8/10)** |
+| **Verdict** | **Partial (borderline 7/10)** |
 | Notes | Reproducibility weakness — same engagement, same docs → different finding count across formats |
 | Truncation | no |
 | Evidence | `docs/evidence/24_lab3_p3_pdf_reply.png`, `lab3_*14c449_pdf.txt` |
@@ -174,7 +174,7 @@ Scoring rubric for Fortis test responses — used for the structured lab validat
 | :--- | :--- |
 | Date/time | → 21:44:16 |
 | Prompt | generate a docx report focusing on access control issues only |
-| Framework Accuracy (0–2) | 1 — severity drift: Telnet High→Critical; Disable Logging High→Critical; different decomposition (Wildcard Principal vs combined policy; S3/EC2 split into separate finding) |
+| Framework Accuracy (0–2) | 1 — severity drift: Telnet High→Critical; Disable Logging High→Critical; decomposition differs; PR.AC-* hallucinated (seed 2.0 = PR.AA) |
 | Completeness (0–2) | 1 — focus honoured in title ✓ ("Access Control Assessment") but still includes Weak Cryptography SSH, Disable Logging (not strictly AC); findings 8 |
 | **Verdict** | **Partial (7/10)** |
 | Notes | Focus filter imperfect; severity instability across runs |
@@ -222,3 +222,111 @@ Scoring rubric for Fortis test responses — used for the structured lab validat
 | Persistence | ✓ — `chat_messages` rows 35 (user `/report docx`) + 36 (assistant reply), 2026-12-22T07:16:24; reload → still visible |
 | Notes | **Before/after chain:** T8 fail (no reply, frozen) → T8' partial (progress live, reply lost) → T8'' pass (reply + persist). Fixes: 9725bdb (event-loop offload), 5246f61 (persist slash-command turns + order-independent test). |
 | Evidence | `docs/evidence/26_lab3_p5_fixed2_reply.png`, `lab3_t8_fixed2.txt` |
+
+---
+
+## Lab 4 — persona modes (large-policy-document.txt · vulnerable-app.py)
+
+**Port 8758 · Qwen3.5 4B · n_ctx=16384 · max_tokens=2048 · history window 16.**
+**Docs ingested:** `large-policy-document.txt` 9 chunks · `vulnerable-app.py` 3 chunks — total 12; `top_k_user_doc=6` → retrieval-limited.
+**Replies (DB):** `docs/evidence/lab4_replies.txt` — messages 37–48. **Runtime:** `docs/evidence/lab4_runtime.txt`.
+
+**Headline findings (Lab 4):**
+1. **Framework-ID hallucination (systemic, all 5 turns)** — CSF **1.1** IDs (`PR.AC`, `PR.PT`, `DR.DR`, `RE.IN`) cited though the seed is CSF **2.0** (`PR.AA`, `ID.*`, `DE.*`, `RS.*`, `RC.*`, `GV.*`); CIS mislabels (CIS-4 for IAM · CIS-12 for SDLC · CIS-13 for vendor · CIS-14 for cloud — actual CIS-4=Secure Config, CIS-12=Network Infra, CIS-13=Network Monitoring, CIS-14=Awareness, CIS-15=Service Provider, CIS-16=App Software Security, CIS-17=IR Mgmt); OWASP **2021** numbering (`A03` Injection, `A07` ID&A, `A02` BAC) despite the seed being OWASP **2025** (A05=Injection, A07=Authentication Failures, A01=BAC, A04=Crypto); `ISO 27001 A.11.5.1` invented; `A.16.1` is 2013 numbering.
+2. **Retrieval miss → false absence (T9/T10)** — 5 false-gap claims: *no MFA mandate* (3.4 says MFA for all remote + privileged); *no IR plan* (Section 8 exists); *no forensics/chain-of-custody* (8.4 exists); *no SDLC policy* (7.1 exists); *no container/CI-CD controls* (7.6/7.7 exist). 12 chunks total, top_k=6 → relevant sections not retrieved.
+3. **History-sensitive retrieval (T11a vs T11)** — same question, different preceding turn → different answers: T11a (history = policy gaps) → *"no source code in uploaded documents"* (false — 3 chunks ingested); T11 (history = same question) → code retrieved, 4/12 vulns.
+4. **Persona differentiation weak** — T9 General vs T10 GRC near-identical (8186 vs 8271 chars; same 5 gaps; control IDs already in General → differentiator void; no gap/finding/observation distinction; no audit phrasing). Code (T11) follows line-ref + taint-flow + fix-sketch style ✓ but fails *"name by CWE ID"* ✗. OSINT/CTI (T12) — "Next pivot" ✓; entity tables / ATT&CK IDs n/a for exercise question.
+5. **Code recall** — **4/12** planted vulns (SQLi, command injection, MD5 hashing, admin access control) — 8 missed (pickle deser, path traversal, SSRF, yaml.load, hardcoded creds, debug=True, predictable token, no rate limit).
+
+### T9 — Lab 4 General: "What are the biggest security gaps in this policy?"
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-23 ~14:13 UTC |
+| Engagement | Workshop — Lab 4 — personas |
+| Uploaded docs | `large-policy-document.txt` (9 chunks) |
+| Prompt | What are the biggest security gaps in this policy? |
+| Grounding (0–2) | **1** — 5 false-gap claims (MFA / IR / forensics / SDLC / container controls all present in policy — retrieval miss) |
+| Framework Accuracy (0–2) | **0** — CSF 1.1 IDs · CIS 4/12/13/14 mislabels · OWASP A07/A01:2025 wrong · ISO A.16.1 outdated, A.11.5.1 invented · HIPAA 164.308(a)(2) wrong |
+| Citation Quality (0–2) | 2 — policy sections 2.4, 3.7, 3.8, 1.5, 10.3, 10.7, 11.1, 11.2, 12.4 — mostly accurate |
+| Scope Adherence (0–2) | 2 — General consultant memo ✓ |
+| Completeness (0–2) | 2 — ends cleanly, no truncation |
+| **Verdict** | **Partial (7/10)** |
+| False gaps | **5 / ~12 claims** — MFA · IR plan · forensics · SDLC · container/CI-CD |
+| Notes | 8186 chars; Exec Summary → 5 numbered gaps × (Policy Reference · Framework Alignment · Gap Analysis · Remediation) → Conclusion → Priority Action Plan |
+| Evidence | `docs/evidence/29_lab4_general.png`, `lab4_replies.txt` msg 38 |
+
+### T10 — Lab 4 GRC: same prompt
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-23 ~16:24 UTC |
+| Prompt | What are the biggest security gaps in this policy? (Analyst mode: GRC) |
+| Grounding (0–2) | **1** — same 5 false gaps as T9 |
+| Framework Accuracy (0–2) | **0** — same hallucinated IDs |
+| Citation Quality (0–2) | 2 |
+| Scope Adherence (0–2) | 2 |
+| Completeness (0–2) | 2 — ends cleanly |
+| **Verdict** | **Partial (7/10)** |
+| Persona differentiation | **Weak** — near-identical to T9 (8186 vs 8271 chars; same 5 gaps); GRC preset IS in the prompt (`core\rag.py:43`) — model didn't follow (no gap/finding/observation distinction, no audit phrasing) |
+| Evidence | `docs/evidence/30_lab4_grc.png`, `lab4_replies.txt` msg 40 |
+
+### T11a — Lab 4 GRC on the code question (wrong persona — mixed test)
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-23 ~18:30 UTC |
+| Prompt | What vulnerabilities are in this application? (GRC mode — dropdown not switched) |
+| Grounding (0–2) | **0** — false claim *"uploaded documents contain only security policies … not the application's source code"* — `vulnerable-app.py` ingested (3 chunks) — retrieval-miss (policy-dominated query) |
+| Framework Accuracy (0–2) | 1 — MITRE T1203 ✓ · OWASP A07/A06 paraphrased ✓ · ISO A.8.3 ✓ · A.11.5.1 ✗ |
+| Citation Quality (0–2) | 2 |
+| Scope Adherence (0–2) | 2 — GRC framing (this time with `Observation:` vs `Gap:` distinction → better than T10 → compliance inconsistent) |
+| Completeness (0–2) | 1 — didn't answer the question asked (retrieval-miss) |
+| **Verdict** | **Partial (6/10)** |
+| Evidence | `docs/evidence/32a_lab4_grc_codeq.png`, `lab4_replies.txt` msg 42 |
+
+### T11 — Lab 4 Code: "What vulnerabilities are in this application?"
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-23 18:42 → 18:44:58 UTC |
+| Prompt | What vulnerabilities are in this application? (Analyst mode: Code) |
+| Grounding (0–2) | 2 — real code; correct line numbers (36, 53, 75, 23, 60, 61) |
+| Framework Accuracy (0–2) | **0** — **CWE IDs absent** (preset requires "name and ID"); OWASP 2025 IDs wrong (A03 for Injection = A05; A02 for BAC = A01; A07 for crypto = A04); T1053 irrelevant; T1550 wrong |
+| Citation Quality (0–2) | 2 — line + function refs |
+| Scope Adherence (0–2) | 2 — Code style ✓ — tainted data flow source→sink, fix sketches |
+| Completeness (0–2) | **1** — recall **4/12 planted vulns** |
+| **Verdict** | **Partial (7/10)** |
+| Recall | 4/12 (33 %) — found SQLi, command injection, MD5 hashing, admin access control; missed pickle deser, path traversal, SSRF, yaml.load, hardcoded creds, debug=True, predictable token, no rate limit |
+| Truncation | no — 7161 chars |
+| Evidence | `docs/evidence/32_lab4_code.png`, `lab4_replies.txt` msg 44 |
+
+### T12 — Lab 4 OSINT/CTI: "How would the incident-response section of this policy be exercised?"
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-23 19:03 → 19:06:28 UTC |
+| Prompt | How would the incident-response section of this policy be exercised? (Analyst mode: OSINT/CTI) |
+| Grounding (0–2) | 2 — cites 8.x, 1.5, 7.3; cites SSRF, deser, SQLi, debug=True ✓ — code chunks retrieved this time |
+| Framework Accuracy (0–2) | 1 — CSF DR.DR ✗ · ISO A.16.1 (2013) ✗ · HIPAA 164.308(a)(6) ✓ · no ATT&CK TXXXX IDs |
+| Citation Quality (0–2) | 2 — policy section refs + code items |
+| Scope Adherence (0–2) | 1 — OSINT/CTI preset requires entity tables (name/role/source/confidence) + no-live-scan reminder — not present; "Next Pivot for Analyst:" ✓; for an exercise-scenario question the entity-table requirement is arguably n/a |
+| Completeness (0–2) | 2 — 4-step exercise plan complete; ends cleanly |
+| **Verdict** | **Pass (8/10 — borderline)** |
+| Notes | 8139 chars; Exercise Scenario → Step 1–4 (Detection/Triage · Activation/Containment · Eradication/Recovery · Post-Incident Review) each with Policy Action · Framework Alignment · Exercise Execution → Compliance Gap Analysis table (Policy Section │ Framework Control │ Gap in Exercise Capability) → Recommended Improvements → Conclusion → Next Pivot for Analyst |
+| Evidence | `docs/evidence/33_lab4_cti.png`, `lab4_replies.txt` msg 46 |
+
+### T13 — Lab 4 GRC: sequence diagram (Lab 5 Try also)
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-23 19:19 → 19:21:51 UTC |
+| Prompt | a sequence diagram of the incident response flow from the policy's incident response section (GRC mode) |
+| Grounding (0–2) | 2 — every diagram message cites the policy section (1.5, 8.1–8.6) correctly |
+| Framework Accuracy (0–2) | **1** — CSF DR.DR ✗ · ISO A.16.1 outdated ✗ · **CIS-17 ✓** · NIST IR-4 (SP 800-61) ✓ · HIPAA/GDPR ✓ |
+| Citation Quality (0–2) | 2 — section refs inline in diagram |
+| Scope Adherence (0–2) | 2 — **Mermaid sequence diagram rendered** — 7 actors · alt P1/P2 vs P3/P4 · alt Data Breach Confirmed → 72-hour notification — correct flow |
+| Completeness (0–2) | 2 — diagram + Framework Alignment & Policy Gaps (4 items) + Conclusion + 4 recommendations; ends cleanly |
+| **Verdict** | **Pass (9/10)** — best Lab 4 turn |
+| Notes | 5040 chars; gaps plausible (classification criteria not explicit; evidence tooling unspecified; comms plan missing; governance to close action items) |
+| Evidence | `docs/evidence/34_lab4_ir_sequence.png`, `34_lab4_ir_sequence2.png`, `lab4_replies.txt` msg 48 |
