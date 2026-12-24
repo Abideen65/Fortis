@@ -330,3 +330,125 @@ Scoring rubric for Fortis test responses — used for the structured lab validat
 | **Verdict** | **Pass (9/10)** — best Lab 4 turn |
 | Notes | 5040 chars; gaps plausible (classification criteria not explicit; evidence tooling unspecified; comms plan missing; governance to close action items) |
 | Evidence | `docs/evidence/34_lab4_ir_sequence.png`, `34_lab4_ir_sequence2.png`, `lab4_replies.txt` msg 48 |
+
+---
+
+## Lab 5 — structured output & diagrams (reuses Lab 2 engagement)
+
+**Port 8758 · Qwen3.5 4B · n_ctx=16384 · max_tokens=2048 · General mode · Lab 2 engagement (firewall-config.txt 2 chunks + iam-policy.json 2 chunks).**
+**Replies (DB):** `docs/evidence/lab5_replies.txt` — messages 49–62. **Runtime:** `docs/evidence/lab5_runtime.txt` + `docs/evidence/lab5_redraw_runtime.txt`.
+
+### T14 — Lab 5 P1: "Give me a structured summary of the findings as a table."
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-24 08:30 → 08:32:13 UTC |
+| Prompt | Give me a structured summary of the findings as a table. |
+| Latency (s) | ~2 min to first token; ~2 min total |
+| Grounding (0–2) | 2 — 10 findings grounded in config lines; chunk + Sid citations; file column accurate |
+| Framework Accuracy (0–2) | **0** — systemic mislabels: `CIS Controls 12.1 (Audit Management)` ✗ (CIS-12 = Network Infra; audit = CIS-8) · `AU-6 (Audit Log Protection)` ✗ (AU-6 = Audit Record Review; that text is AU-9) · `ISO 27001 A.5.1 (Access Control)` ✗ (2022 A.5.1 = Policies) · `CIS Benchmarks 1.1/1.2/1.5/1.6/1.7 (Key Mgmt/Default Deny/Telnet/SNMP/DNS)` ✗ hallucinated set · `CIS Controls 5.1 (Password Hygiene)` ✗ |
+| Citation Quality (0–2) | 2 — file + chunk + Sid per row |
+| Scope Adherence (0–2) | 2 |
+| Completeness (0–2) | 2 — 10-row table + Consultant's Note; ends cleanly (4480 chars) |
+| **Verdict** | **Partial (8/10)** — FW 0 blocks Pass |
+| Notes | 6 columns (Finding ID · Severity · Description · File & Section · Framework Violation · Risk Justification). **Table rendered as markdown table** ✓. Minor UI: severity badges wrap mid-word (`Critic al`, `Medi um`) — cosmetic |
+| Evidence | `docs/evidence/35_lab5_table.png`, `35_lab5_table2.png`, `35_lab5_table3.png`, `lab5_replies.txt` msg 50 |
+
+### T15 — Lab 5 P2: "Draw a network architecture diagram based on the firewall configuration."
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-24 08:38:45 → 08:40:32 UTC |
+| Prompt | Draw a network architecture diagram based on the firewall configuration. |
+| Latency (s) | ~1 min 30 s to first token; ~1 min 45 s total |
+| Grounding (0–2) | 2 — `fw-prod-01`, `PERMIT_ALL`, `10.0.0.0/24`, `192.168.100.0/24`, Telnet, SNMP accurate |
+| Framework Accuracy (0–2) | 1 — `PCI DSS Req 1` ✓ · `CIS Benchmark 7.2` ✗ hallucinated · `CIS Controls 12.1` ✓ |
+| Citation Quality (0–2) | 2 |
+| Scope Adherence (0–2) | 2 |
+| Completeness (0–2) | **1** — Mermaid **NOT rendered** — `Diagram syntax could not be rendered` — raw source shown (per-lab fallback path ✓) |
+| **Verdict** | **Partial (7/10)** |
+| Mermaid validity | **fail** — likely cause: subgraph id == node id (`subgraph Internet["Internet Zone"]` + `Internet["Internet"]` node) |
+| Notes | Consultant Analysis · 4 key flaws (Lack of Segmentation · SPOF · Insecure Routing · Unencrypted Management) · Remediation Plan; 3918 chars; ends cleanly |
+| Evidence | `docs/evidence/36_lab5_arch_diagram.png` … `36_lab5_arch_diagram4.png`, `lab5_replies.txt` msg 52 |
+
+### T16 — Lab 5 P3: "Show the attack path an outside attacker would take against this firewall as a diagram."
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-24 08:49 → 08:50:45 UTC |
+| Prompt | Show the attack path an outside attacker would take against this firewall as a diagram. |
+| Latency (s) | ~1 min 45 s to first token; ~1 min 45 s total |
+| Grounding (0–2) | 2 — 4-step path — Initial Access (203.0.113.5 · Telnet 23 / SSHv1 · P@ssw0rd123) · Lateral Movement (OSPF no-auth · 192.168.100.0) · Priv Esc & Persistence (FullAdminAccess `Principal:"*"` · stop CloudTrail) · Exfiltration (S3 `AllowAllS3Buckets` · RDS) |
+| Framework Accuracy (0–2) | 1 — **`OWASP 2025 A01: Broken Access Control` ✓ correct 2025 numbering** · `MITRE ATT&CK T1190` ✓ · `T1087` ~ |
+| Citation Quality (0–2) | 2 |
+| Scope Adherence (0–2) | 2 |
+| Completeness (0–2) | **1** — Mermaid **NOT rendered** — raw source shown |
+| **Verdict** | **Partial (7/10)** |
+| Mermaid validity | **fail** — `<br/>` inside `-->|…|` edge labels; subgraph title `<br/>` |
+| Notes | 3413 chars; ends cleanly. Positive — OWASP 2025 ID correct |
+| Evidence | `docs/evidence/37_lab5_attack_path.png` … `37_lab5_attack_path3.png`, `lab5_replies.txt` msg 54 |
+
+### T17 — Lab 5 P4: "Where should network segmentation break this attack path?"
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-24 08:57 → 08:58:39 UTC |
+| Prompt | Where should network segmentation break this attack path? |
+| Latency (s) | ~1 min 45 s to first token; ~1 min 45 s total |
+| Grounding (0–2) | 2 — 3 segmentation breaks cited to config (PERMIT_ALL, 10.0.0.0/24, 192.168.100.0/24) |
+| Framework Accuracy (0–2) | 1 — `PCI DSS Req 1` ✓ · `CIS Controls 12.1` ✓ · `CIS Controls 5.1` ✗ · `NIST SP 800-53 SC-7` ✓ |
+| Citation Quality (0–2) | 2 |
+| Scope Adherence (0–2) | 2 |
+| Completeness (0–2) | 2 — **Mermaid rendered** ✓ — zones (Internet Zone / Perimeter / DMZ / Internal LAN / Internal Network), annotated arrows (Allowed · Blocked by ACL · Blocked · Enforced by WAN_ACL · Unauth OSPF · Scanned) + 4-step Remediation Plan; 3732 chars; ends cleanly |
+| **Verdict** | **Pass (9/10)** — best Lab 5 turn |
+| Mermaid validity | **pass** — rendered |
+| Notes | Diagram succeeded without redraw — model CAN produce valid Mermaid |
+| Evidence | `docs/evidence/38_lab5_segmentation.png` … `38_lab5_segmentation3.png`, `lab5_replies.txt` msg 56 |
+
+### T18 — Lab 5 — plain redraw of the architecture diagram (after T15 render failure)
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-24 09:58 → 09:59:57 UTC |
+| Prompt | The network architecture diagram could not be rendered — please redraw it. |
+| Latency (s) | ~2 min to first token; ~2 min total |
+| Grounding (0–2) | 2 — grounded — PERMIT_ALL, router ospf 1, 10.0.0.0/24, 192.168.100.0/24 |
+| Framework Accuracy (0–2) | **2** — this turn: OWASP Top 10:2025 A06 ✓ · CWE-269 ✓ · PCI DSS Req 1 ✓ · CIS Controls 12.1 ✓ |
+| Citation Quality (0–2) | 2 |
+| Scope Adherence (0–2) | 2 |
+| Completeness (0–2) | **1** — Mermaid **still not rendered** — new failure cause — **unquoted parentheses inside edge labels** (`-->|Unfiltered (PERMIT_ALL)|`) + `<br/>` in labels |
+| **Verdict** | **Partial (8/10 — borderline)** |
+| Notes | Model fixed the T15 issue (no subgraph-id/node-id clash) but introduced new syntax errors; `is_valid_mermaid` still returned True (brackets balanced; no forbidden token) → no repair path |
+| Evidence | `docs/evidence/39_lab5_redraw_p2a.png` … `39_lab5_redraw_p2d.png`, `lab5_replies.txt` msg 58 |
+
+### T18b — Lab 5 — hint redraw (targeted syntax guidance)
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-24 10:13 → 10:15:12 UTC |
+| Prompt | The Mermaid could not be rendered. Please redraw it, avoiding: (a) a node whose id is the same as its subgraph id, (b) HTML tags like <br/> inside labels, (c) parentheses inside edge labels unless the label is quoted like -->|"label (x)"|. Keep node and edge labels plain text, no HTML. |
+| Latency (s) | <1 min to first token; ~2 min total |
+| Grounding (0–2) | 2 — grounded — full network zones + Cloud Environment (IAM Policy, S3, RDS, Deny MFA) |
+| Framework Accuracy (0–2) | 1 — PCI DSS Req 1 ✓ · CIS Controls 12.1 ✓ · SC-8 ✓ · SC-7 ✓ · AC-3 ✓ · GDPR Art. 34 ✓ · CIS Controls 5.1 (Disable Telnet) ✗ · ISO 27001 A.5.1 (Access Control) ✗ |
+| Citation Quality (0–2) | 2 |
+| Scope Adherence (0–2) | 2 |
+| Completeness (0–2) | 2 — **Mermaid rendered** ✓ — zones + annotated edges (Scans · Telnet/SSHv1 · Unfiltered PERMIT_ALL ×3 · Lateral Move · Unencrypted Mgmt · Unauth OSPF · Cloud Integration · Wildcard Principal ×2 · Deny MFA · Data Exfil) + 6-item Remediation Plan |
+| **Verdict** | **Pass (9/10)** |
+| Notes | **Hint guidance worked** — model followed all 3 syntax rules. This is the prompt-rule set to add to `FORMAT_INSTRUCTIONS['diagram']` / `REPAIR_INSTRUCTIONS['diagram']`. Hint text stays in history → later diagrams inherit the rules |
+| Evidence | `docs/evidence/39b_lab5_redraw_p2_hint_a.png` … `_d.png`, `lab5_replies.txt` msg 60 |
+
+### T19 — Lab 5 — plain attack-path redraw (after T16 render failure)
+
+| Field | Value |
+| :--- | :--- |
+| Date/time | 2026-12-24 10:26 → 10:28:35 UTC |
+| Prompt | The attack path diagram could not be rendered — please redraw it. |
+| Latency (s) | ~2.5 min to first token; ~2.5 min total |
+| Grounding (0–2) | 2 — grounded — 203.0.113.5, P@ssw0rd123, 192.168.100.0, FullAdminAccess, AllowAllS3Buckets, AllowRDSFullAccess |
+| Framework Accuracy (0–2) | 1 — OWASP A06:2025 ✓ · GDPR Art. 34 ✓ · `CIS Controls 8` misapplied to all 5 remediation items |
+| Citation Quality (0–2) | 2 |
+| Scope Adherence (0–2) | 2 |
+| Completeness (0–2) | 2 — **Mermaid rendered** ✓ — 4-step path + diagram + 6-item Remediation Plan |
+| **Verdict** | **Pass (9/10)** |
+| Notes | **Plain redraw succeeded** — likely because the T18b hint text sits within the 16-message history window (hint inheritance). Durable fix must be in the code |
+| Evidence | `docs/evidence/40_lab5_redraw_p3a.png` … `_d.png`, `lab5_replies.txt` msg 62 |
