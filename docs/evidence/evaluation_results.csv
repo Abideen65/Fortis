@@ -1,0 +1,10 @@
+label,case_id,title,latency_s,keyword_hits,keyword_total,keyword_recall,framework_hit,severity_match,reply_len,error
+before,SOC-001,Phishing with macro-enabled attachment,79.4,4,4,1.0,1,1,4031,
+before,SOC-002,Log4Shell (CVE-2021-44228) JNDI exploit,98.1,4,4,1.0,1,1,6262,
+before,SOC-003,Kerberoasting — RC4 TGS requests,94.8,3,4,0.75,1,1,6584,
+before,SOC-004,SQL injection in login form,61.9,3,4,0.75,1,0,4376,
+before,SOC-005,Encoded PowerShell execution,63.0,3,4,0.75,0,0,4394,
+before,SOC-006,MOVEit Transfer SQL injection / web shell (CVE-2023-34362),66.4,1,4,0.25,0,1,4802,
+before,SOC-007,Ransomware — data encrypted for impact,92.3,4,4,1.0,1,1,6040,
+before,SOC-008,Hardcoded API key and DB password in source code,68.9,3,4,0.75,1,0,5075,
+before,__SUMMARY__,8/8 cases ok,78.1,,,0.781,0.75,0.625,,
