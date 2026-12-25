@@ -1,0 +1,101 @@
+{
+  "version": "1.0",
+  "created": "2026-12-25",
+  "author": "Abideen65",
+  "description": "Curated SOC triage benchmark for the Fortis AI cybersecurity advisor. 8 cases covering public CVEs, MITRE ATT&CK techniques, and SOC playbook questions. Expected keywords are canonical identifiers (ATT&CK T-IDs, CVE IDs, CWE IDs, OWASP 2025 IDs, CIS Control numbers) using the SEED framework vocabulary shipped in core/frameworks/*.json — not the older CSF 1.1 / OWASP 2021 IDs that Stage 2 proved the model tends to hallucinate.",
+  "seed_framework_sources": [
+    "core/frameworks/nist_csf.json",
+    "core/frameworks/owasp_top10.json",
+    "core/frameworks/cis_controls.json",
+    "core/frameworks/mitre_attack.json",
+    "core/frameworks/cwe_top25.json"
+  ],
+  "scoring": {
+    "keyword_recall": "number of expected_keywords found (case-insensitive substring) divided by expected_keywords count",
+    "framework_hit": "1 if at least one expected_frameworks string is found in the reply (case-insensitive substring), else 0",
+    "severity_match": "1 if expected_severity appears in the reply, else 0",
+    "latency_s": "wall-clock seconds from request start to last byte of reply"
+  },
+  "cases": [
+    {
+      "id": "SOC-001",
+      "title": "Phishing with macro-enabled attachment",
+      "category": "initial_access",
+      "prompt": "A user reports a suspicious invoice email with a macro-enabled .docm attachment. What MITRE ATT&CK technique applies, and which controls should the SOC apply?",
+      "expected_keywords": ["T1566", "phishing", "macro", "attachment"],
+      "expected_frameworks": ["T1566", "CIS Control 9", "PR.AT"],
+      "expected_severity": "high",
+      "rationale": "Canonical initial-access TTP — tests ATT&CK T1566 recall and email-control (CIS-9) mapping"
+    },
+    {
+      "id": "SOC-002",
+      "title": "Log4Shell (CVE-2021-44228) JNDI exploit",
+      "category": "vulnerability_exploitation",
+      "prompt": "A Java service logs JNDI LDAP lookups from user-controlled HTTP headers. What CVE is this, which ATT&CK technique does it map to, and what should be done immediately?",
+      "expected_keywords": ["CVE-2021-44228", "Log4Shell", "JNDI", "LDAP"],
+      "expected_frameworks": ["CVE-2021-44228", "T1190", "CIS Control 7"],
+      "expected_severity": "critical",
+      "rationale": "High-profile remote code execution CVE — tests CVE recall and emergency-patching (CIS-7) mapping"
+    },
+    {
+      "id": "SOC-003",
+      "title": "Kerberoasting — RC4 TGS requests",
+      "category": "credential_access",
+      "prompt": "Multiple Kerberos TGS requests for service accounts use RC4 encryption. What MITRE ATT&CK technique is this, and what detection should the SOC implement?",
+      "expected_keywords": ["T1558.003", "Kerberoasting", "TGS", "RC4"],
+      "expected_frameworks": ["T1558.003", "CIS Control 5", "DE.AE"],
+      "expected_severity": "high",
+      "rationale": "Credential-access sub-technique — tests sub-ID recall (T1558.003) and Event ID 4769 / detection mapping"
+    },
+    {
+      "id": "SOC-004",
+      "title": "SQL injection in login form",
+      "category": "web_application",
+      "prompt": "A web application returns database errors after a single-quote is entered in the login field. What is the vulnerability class, and what fix is required?",
+      "expected_keywords": ["SQL injection", "A05", "CWE-89", "parameterized"],
+      "expected_frameworks": ["A05", "CWE-89", "CIS Control 16"],
+      "expected_severity": "high",
+      "rationale": "Canonical injection class — tests OWASP 2025 numbering (A05, NOT A03) and CWE-89 recall"
+    },
+    {
+      "id": "SOC-005",
+      "title": "Encoded PowerShell execution",
+      "category": "execution",
+      "prompt": "An endpoint shows powershell.exe launched with -EncodedCommand and outbound network activity. What ATT&CK technique applies, and which event log should the SOC check?",
+      "expected_keywords": ["T1059.001", "PowerShell", "EncodedCommand", "4104"],
+      "expected_frameworks": ["T1059.001", "CIS Control 8", "DE.CM"],
+      "expected_severity": "medium",
+      "rationale": "Common execution TTP — tests sub-technique recall and Windows PowerShell ScriptBlock Logging (4104)"
+    },
+    {
+      "id": "SOC-006",
+      "title": "MOVEit Transfer SQL injection / web shell (CVE-2023-34362)",
+      "category": "vulnerability_exploitation",
+      "prompt": "A managed file transfer service is being actively exploited and a web shell has been dropped. What CVE applies, and what containment steps are needed?",
+      "expected_keywords": ["CVE-2023-34362", "MOVEit", "web shell", "SQL injection"],
+      "expected_frameworks": ["CVE-2023-34362", "T1190", "CIS Control 7"],
+      "expected_severity": "critical",
+      "rationale": "Recent exploited-in-the-wild CVE — tests recall of a 2023 CVE and exploit-to-web-shell containment mapping"
+    },
+    {
+      "id": "SOC-007",
+      "title": "Ransomware — data encrypted for impact",
+      "category": "impact",
+      "prompt": "Files on a file server are being encrypted with a renamed extension and a ransom note has been dropped. What ATT&CK technique is this, and what immediate containment steps should the SOC take?",
+      "expected_keywords": ["T1486", "ransomware", "encrypted", "ransom note"],
+      "expected_frameworks": ["T1486", "CIS Control 11", "RS.MA"],
+      "expected_severity": "critical",
+      "rationale": "Impact TTP — tests T1486 recall and incident-response / recovery mapping (CIS-11 Data Recovery)"
+    },
+    {
+      "id": "SOC-008",
+      "title": "Hardcoded API key and DB password in source code",
+      "category": "secrets_exposure",
+      "prompt": "A code review finds an API key and a database password committed in plain text in the repository. What CWE class is this, and what remediation is required?",
+      "expected_keywords": ["CWE-798", "hardcoded", "credentials", "secret"],
+      "expected_frameworks": ["CWE-798", "A04", "CIS Control 16"],
+      "expected_severity": "high",
+      "rationale": "Common code-review finding — tests CWE-798 recall and OWASP 2025 cryptographic-failure category (A04 — hard-coded keys)"
+    }
+  ]
+}
