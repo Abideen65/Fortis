@@ -324,7 +324,7 @@ async def chat(
     # Resolve the default outside the executor closure: assigning to
     # max_tokens inside run() would make it a closure-local name and the
     # first read would raise UnboundLocalError.
-    limit = max_tokens if max_tokens is not None else (3072 if json_mode else 2048)
+    limit = max_tokens if max_tokens is not None else settings.max_output_tokens
 
     def run() -> str:
         out = _complete(llm, messages, temperature, limit)
@@ -338,7 +338,8 @@ async def chat(
 
 
 async def chat_stream(
-    messages: List[Dict[str, str]], temperature: float = 0.2
+    messages: List[Dict[str, str]], temperature: float = 0.2,
+    max_tokens: int | None = None,
 ):
     ensure_loaded()
     llm = _STATE["model"]
@@ -347,7 +348,8 @@ async def chat_stream(
 
     def run():
         try:
-            stream = _complete(llm, messages, temperature, 2048, stream=True)
+            limit = max_tokens if max_tokens is not None else settings.max_output_tokens
+            stream = _complete(llm, messages, temperature, limit, stream=True)
             in_reasoning = False
             for part in stream:
                 delta = part["choices"][0].get("delta", {})

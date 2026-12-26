@@ -10,6 +10,7 @@ import asyncio
 import pytest
 
 import engine.llama_engine as llama_engine
+from core.config import settings
 
 THINK_OPEN = "<" + "think" + ">"
 THINK_CLOSE = "</" + "think" + ">"
@@ -32,14 +33,14 @@ def fake_model(monkeypatch):
     return record
 
 
-def test_default_plain_chat_uses_2048(fake_model):
+def test_default_plain_chat_uses_settings_max_output_tokens(fake_model):
     asyncio.run(llama_engine.chat([{"role": "user", "content": "hi"}]))
-    assert fake_model[0]["max_tokens"] == 2048
+    assert fake_model[0]["max_tokens"] == settings.max_output_tokens
 
 
-def test_default_json_mode_uses_3072(fake_model):
+def test_default_json_mode_uses_settings_max_output_tokens(fake_model):
     asyncio.run(llama_engine.chat([{"role": "user", "content": "hi"}], json_mode=True))
-    assert fake_model[0]["max_tokens"] == 3072
+    assert fake_model[0]["max_tokens"] == settings.max_output_tokens
 
 
 def test_explicit_max_tokens_is_passed_through(fake_model):

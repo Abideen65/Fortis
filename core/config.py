@@ -4,6 +4,7 @@ import sys
 _ALLOWED_ENV_KEYS = frozenset(
     {
         "EMBEDDING_BACKEND", "EMBEDDING_MODEL", "MAX_CONTEXT_TOKENS",
+        "MAX_OUTPUT_TOKENS",
         "CHUNK_SIZE_TOKENS", "CHUNK_OVERLAP_TOKENS", "TOP_K_USER_DOC",
         "TOP_K_FRAMEWORK", "HIERARCHICAL_THRESHOLD_TOKENS", "MAP_BATCH_TOKENS",
         "RAG_LEVEL", "RERANK_MODEL", "RERANK_BACKEND", "RERANK_CANDIDATE_MULTIPLIER",
@@ -97,6 +98,7 @@ class Settings:
 
     # ---- RAG budgets ----
     max_context_tokens: int = _env_int("MAX_CONTEXT_TOKENS", "6000")
+    max_output_tokens: int = _env_int("MAX_OUTPUT_TOKENS", "4096")
     chunk_size_tokens: int = _env_int("CHUNK_SIZE_TOKENS", "500")
     chunk_overlap_tokens: int = _env_int("CHUNK_OVERLAP_TOKENS", "75")
     top_k_user_doc: int = _env_int("TOP_K_USER_DOC", "6")

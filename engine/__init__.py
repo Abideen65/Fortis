@@ -56,12 +56,13 @@ async def chat(
 
 
 async def chat_stream(
-    messages: List[Dict[str, str]], temperature: float = 0.2
+    messages: List[Dict[str, str]], temperature: float = 0.2,
+    max_tokens: int | None = None,
 ) -> AsyncIterator[str]:
     backend = _resolve()
     if backend == "llama":
         from engine.llama_engine import chat_stream as llama_stream
-        async for token in llama_stream(messages, temperature):
+        async for token in llama_stream(messages, temperature, max_tokens=max_tokens):
             yield token
         return
     from engine.stub_backend import chat_stream as stub_stream
