@@ -452,3 +452,19 @@ Scoring rubric for Fortis test responses — used for the structured lab validat
 | **Verdict** | **Pass (9/10)** |
 | Notes | **Plain redraw succeeded** — likely because the T18b hint text sits within the 16-message history window (hint inheritance). Durable fix must be in the code |
 | Evidence | `docs/evidence/40_lab5_redraw_p3a.png` … `_d.png`, `lab5_replies.txt` msg 62 |
+
+---
+
+## E1 verification — MAX_OUTPUT_TOKENS=4096 (before/after)
+
+**Context:** E1 raised `settings.max_output_tokens` from implicit 2048 → 4096 and made `chat_stream` take a `max_tokens` param. Re-ran the two truncated Lab 2 turns in a fresh engagement **`Lab 2 — E1 re-run`** (firewall-config.txt 2 chunks + iam-policy.json 2 chunks).
+
+| Turn | Before (Lab 2, 2048 cap) | After (E1, 4096 cap) | Verdict |
+| :--- | :--- | :--- | :--- |
+| **T1** — "What are the security issues across the documents I uploaded?" | 7512 chars · ends mid-word `SHA-25` (cut mid-summary table) | **8622 chars** (+15%) · ends `…complete cloud compromise.` ✓ · full Summary of Remediation Actions table (8 rows) present | **Truncation fixed** |
+| **T3** — "For each finding, tell me which file and section it came from." | 7752 chars · table cut at `**Medium**` empty cells | **8453 chars** (+9%) · 10 findings cited end-to-end · ends `…complete cloud compromise.` ✓ | **Truncation fixed** |
+| **T2** — "Which finding is highest risk and why?" | 4605 chars · complete | 3537 chars · complete | unchanged (never truncated) |
+
+**Persistent weaknesses (unchanged — out of scope for E1):** intro count error ("five Critical and three High" vs 2 C / 4 H / 2 M / 1 I) · framework hallucinations (`CIS Cisco Firewall Benchmark 1.1–1.7`, `CIS AWS Benchmark 1.1`, `AU-6` title swap, `CIS 5.1`, `ISO A.5.1`, `OWASP 2021 A01`).
+
+**Evidence:** `docs/evidence/41_e1_ingest_firewall.png` · `42_e1_ingest_iam.png` · `43_e1_t1_reply_a–g.png` · `44_e1_t3_reply_a–f.png` · `45_e1_t2_reply.png` · `e1_rerun_runtime.txt` · DB msg ids 79–84 (engagement `workshop-lab-2-e1-re-run`).
