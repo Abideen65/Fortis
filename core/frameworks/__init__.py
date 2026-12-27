@@ -10,6 +10,8 @@ _FILES = {
     "OWASP_TOP10": "owasp_top10.json",
     "CIS_CONTROLS": "cis_controls.json",
     "MITRE_ATTACK": "mitre_attack.json",
+    "MITRE_ATTACK_TECHNIQUES": "mitre_attack_techniques.json",
+    "CVE_KNOWN": "cve_known.json",
     "CIS_BENCHMARKS": "cis_benchmarks.json",
     "ISO_27001": "iso_27001.json",
     "PCI_DSS": "pci_dss.json",
