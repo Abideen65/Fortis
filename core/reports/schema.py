@@ -1,8 +1,30 @@
 from typing import Dict, List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 SeverityLevel = Literal["Critical", "High", "Medium", "Low", "Informational"]
-FrameworkName = Literal["NIST_CSF", "OWASP_TOP10", "CIS_CONTROLS"]
+_ALLOWED_FRAMEWORKS = (
+    "NIST_CSF", "OWASP_TOP10", "CIS_CONTROLS", "MITRE_ATTACK",
+    "MITRE_ATTACK_TECHNIQUES", "CVE_KNOWN", "CIS_BENCHMARKS",
+    "ISO_27001", "PCI_DSS", "SOC_2", "GDPR", "HIPAA",
+    "NIST_800-53", "CWE_TOP25",
+)
+
+
+def _norm_framework(x: str) -> str:
+    # MITRE's trademark spelling "ATT&CK" uses "&" for the "A" — normalise it so
+    # "MITRE ATT&CK" maps to MITRE_ATTACK.
+    return (x.strip().upper().replace("&", "A")
+            .replace("-", "_").replace(" ", "_").replace("/", "_"))
+
+
+_ALLOWED_NORM = {_norm_framework(a): a for a in _ALLOWED_FRAMEWORKS}
+
+FrameworkName = Literal[
+    "NIST_CSF", "OWASP_TOP10", "CIS_CONTROLS", "MITRE_ATTACK",
+    "MITRE_ATTACK_TECHNIQUES", "CVE_KNOWN", "CIS_BENCHMARKS",
+    "ISO_27001", "PCI_DSS", "SOC_2", "GDPR", "HIPAA",
+    "NIST_800-53", "CWE_TOP25",
+]
 
 
 class Finding(BaseModel):
@@ -14,6 +36,19 @@ class Finding(BaseModel):
     framework: Optional[FrameworkName] = None
     control_id: Optional[str] = None
     remediation: str
+
+    @field_validator("framework", mode="before")
+    @classmethod
+    def _normalize_framework(cls, v):
+        if v is None:
+            return None
+        s = _norm_framework(str(v))
+        if s in _ALLOWED_NORM:
+            return _ALLOWED_NORM[s]
+        for norm, orig in _ALLOWED_NORM.items():
+            if norm in s or s in norm:
+                return orig
+        return None
 
 
 class SecurityReport(BaseModel):
